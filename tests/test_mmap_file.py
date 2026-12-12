@@ -183,25 +183,38 @@ class TestMMapAudioFilePerformance:
     """Performance-related tests for MMapAudioFile."""
 
     @pytest.mark.skipif(not TEST_FILE.exists(), reason="Test file not found")
-    def test_lazy_loading(self):
-        """Test that file data is not loaded immediately."""
-        # Opening should be fast (no full file read)
-        import time
+    def test_lazy_loading(self, tmp_path):
+        """Opening and reading a slice must not copy the data chunk."""
+        import struct
+        import tracemalloc
 
-        start = time.time()
-        with MMapAudioFile(TEST_FILE) as audio:
-            open_time = time.time() - start
+        # Sparse 64 MB stereo int16 WAV: header only on disk.
+        data_size = 64 * 1024 * 1024
+        fmt = struct.pack("<HHIIHH", 1, 2, 44100, 44100 * 4, 4, 16)
+        header = (
+            b"RIFF" + struct.pack("<I", 4 + 8 + len(fmt) + 8 + data_size) + b"WAVE"
+            + b"fmt " + struct.pack("<I", len(fmt)) + fmt
+            + b"data" + struct.pack("<I", data_size)
+        )
+        path = tmp_path / "large.wav"
+        with open(path, "wb") as f:
+            f.write(header)
+            f.truncate(len(header) + data_size)
 
-            # Opening should be very fast (<10ms even for large files)
-            assert open_time < 0.01
+        tracemalloc.start()
+        try:
+            with MMapAudioFile(path) as audio:
+                _, open_peak = tracemalloc.get_traced_memory()
+                tracemalloc.reset_peak()
+                data = audio.read_frames(0, 1024)
+                _, read_peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
 
-            # Accessing data should also be fast (memory mapped)
-            start = time.time()
-            _ = audio.read_frames(0, 1024)
-            read_time = time.time() - start
-
-            # Read should be fast
-            assert read_time < 0.01
+        assert len(data) == 1024 * 4
+        # An eager read would allocate data_size; allow 1 MB of overhead.
+        assert open_peak < 1024 * 1024
+        assert read_peak < 1024 * 1024
 
     def test_numpy_zero_copy(self):
         """Test NumPy array uses memory mapping."""
