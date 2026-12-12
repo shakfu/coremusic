@@ -7,9 +7,13 @@ A comprehensive tool to inspect and display detailed audio file information.
 The audio inspector demonstrates:
 
 - Reading audio file metadata
+
 - Accessing format information
+
 - Calculating audio statistics
+
 - Formatting output for readability
+
 - Proper error handling
 
 The complete source code is in `examples/audio_inspector.py`.
@@ -17,23 +21,35 @@ The complete source code is in `examples/audio_inspector.py`.
 ## Features
 
 **File Information:**
+
 - File path and size
+
 - File system metadata
 
 **Format Details:**
+
 - Audio format (PCM, AAC, MP3, etc.)
+
 - Sample rate and bit depth
+
 - Channel configuration
+
 - Byte layout
 
 **Duration Information:**
+
 - Total frames and samples
+
 - Duration in multiple formats
+
 - Memory requirements
 
 **Quality Classification:**
+
 - Automatic quality detection (CD, Hi-Res, etc.)
+
 - Channel type description
+
 - Bitrate calculation
 
 ## Usage
@@ -287,15 +303,23 @@ The complete, working source code is available in `examples/audio_inspector.py`.
 Key sections:
 
 1. **Imports and helpers** - Formatting utilities
+
 2. **File information** - Path, size, metadata
+
 3. **Format information** - Audio format details
+
 4. **Duration calculation** - Time and frame counts
+
 5. **Classification** - Quality and type detection
+
 6. **Format-specific** - PCM flags, compression info
+
 7. **Error handling** - Robust error management
 
 ## See Also
 
 - [Audio file tutorial](../tutorials/audio_file_basics.md)
+
 - [AudioFile API reference](../api/audio_file.md)
+
 - [File operation recipes](../cookbook/file_operations.md)

@@ -11,11 +11,17 @@ Complete reference for the CoreMusic CLI tool.
 **Topics covered:**
 
 - All available commands and subcommands
+
 - Audio file operations and analysis
+
 - Device and plugin discovery
+
 - Format conversion
+
 - MIDI operations
+
 - Generative music algorithms
+
 - JSON output and scripting
 
 **Target audience:** Users who prefer command-line tools or need scripting capabilities
@@ -29,10 +35,15 @@ Complete reference for importing modules and classes from CoreMusic.
 **Topics covered:**
 
 - Hierarchical package structure
+
 - Object-oriented vs functional API
+
 - Audio, MIDI, and DAW subpackages
+
 - Best practices and common patterns
+
 - Type hints and IDE support
+
 - Troubleshooting import issues
 
 **Target audience:** All users, especially those new to CoreMusic
@@ -46,10 +57,15 @@ Best practices, benchmarks, and optimization techniques for optimal performance.
 **Topics covered:**
 
 - Performance characteristics and tiers
+
 - API selection for different use cases
+
 - Memory management and buffer optimization
+
 - Large file and real-time audio processing
+
 - Parallel processing strategies
+
 - Profiling and debugging techniques
 
 **Target audience:** Users building performance-critical applications
@@ -63,12 +79,19 @@ Guide for migrating from other Python audio libraries to CoreMusic.
 **Topics covered:**
 
 - Migrating from pydub
+
 - Migrating from soundfile/libsndfile
+
 - Migrating from wave/audioread
+
 - Migrating from mido (MIDI)
+
 - Porting CoreAudio C/Objective-C code
+
 - Migrating from AudioKit (Swift)
+
 - Feature comparison matrix
+
 - Common migration patterns
 
 **Target audience:** Users with existing audio code in other libraries
@@ -114,10 +137,15 @@ Step-by-step tutorials for common tasks:
 Practical recipes for common operations:
 
 - [File I/O recipes](../cookbook/file_operations.md)
+
 - [Audio processing recipes](../cookbook/audio_processing.md)
+
 - [Real-time audio recipes](../cookbook/real_time_audio.md)
+
 - [MIDI recipes](../cookbook/midi_processing.md)
+
 - [AudioUnit plugin hosting](../cookbook/audiounit_hosting.md)
+
 - [Ableton Link integration](../cookbook/link_integration.md)
 
 ### API Reference
@@ -131,6 +159,7 @@ Complete API documentation:
 Working example applications:
 
 - `demos/` in the source repository - complete programs, run with `make demos`
+
 - `examples/` in the source repository - the code included by these pages
 
 ## Getting Help
@@ -138,16 +167,19 @@ Working example applications:
 **Documentation:**
 
 - Browse the guides and cookbook for comprehensive information
+
 - Check the API reference for detailed function/class documentation
 
 **Examples:**
 
 - Review the demo scripts in `demos/`
+
 - Study the test suite for usage patterns
 
 **Source Code:**
 
 - Examine the implementation in `src/coremusic/`
+
 - Read inline documentation and docstrings
 
 **Issues:**
@@ -157,6 +189,9 @@ Working example applications:
 ## See Also
 
 - [Installation and setup](../getting_started.md)
+
 - [Practical recipes](../cookbook/index.md)
+
 - [Step-by-step tutorials](../tutorials/index.md)
+
 - [API reference](../api/index.md)

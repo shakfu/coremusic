@@ -187,5 +187,7 @@ Tips for optimal performance:
 ## See Also
 
 - [API Reference](../api/index.md) - Complete API reference
+
 - [File Operations](file_operations.md) - File I/O recipes
+
 - [Link Integration](link_integration.md) - Ableton Link tempo sync

@@ -4,12 +4,7 @@
 
 In response to the question "What about loading or referring to AudioUnits by name, for example 'AUDelay', which an Apple AU and always available?", I've implemented comprehensive name-based AudioUnit discovery for CoreMusic.
 
-> **Historical.** This note predates the 0.2.3 package reorganisation, which
-> dissolved the flat modules into domain subpackages: `objects.py` into
-> `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`,
-> `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`.
-> Paths below are as they were when it was written.
-> `find_audio_unit_by_name()`, `list_available_audio_units()`, `get_audiounit_names()`, and `AudioEffectsChain` now live in `src/coremusic/audio/utilities.py`, and are imported from `coremusic.audio` rather than the top-level package.
+> **Historical.** This note predates the 0.2.3 package reorganisation, which dissolved the flat modules into domain subpackages: `objects.py` into `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`, `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`. Paths below are as they were when it was written. `find_audio_unit_by_name()`, `list_available_audio_units()`, `get_audiounit_names()`, and `AudioEffectsChain` now live in `src/coremusic/audio/utilities.py`, and are imported from `coremusic.audio` rather than the top-level package.
 
 ## What Was Implemented
 
@@ -18,7 +13,9 @@ In response to the question "What about loading or referring to AudioUnits by na
 Added two new functions wrapping CoreAudio's AudioComponent APIs:
 
 - **`audio_component_copy_name(component_id)`** - Get the human-readable name of an AudioComponent
+
 - **`audio_component_get_description(component_id)`** - Get the AudioComponentDescription for a component
+
 - **Updated `audio_component_find_next()`** - Added iteration support to search through all components
 
 These functions properly handle CoreFoundation CFString conversion and memory management.
@@ -47,8 +44,11 @@ print(f"{desc.type}/{desc.subtype}/{desc.manufacturer}")
 **Features:**
 
 - Case-insensitive matching by default
+
 - Substring matching (searches for 'Delay' finds 'AUDelay')
+
 - Returns `AudioComponent` object (can create instances directly)
+
 - Returns `None` if not found
 
 #### `list_available_audio_units(filter_type=None)`
@@ -97,7 +97,9 @@ effect_names = cm.get_audiounit_names(filter_type='aufx')
 **Features:**
 
 - Simple list of strings (names only)
+
 - Optional filtering by FourCC type code
+
 - Lighter weight than `list_available_audio_units()` if you only need names
 
 ### 3. AudioEffectsChain Enhancement
@@ -254,7 +256,9 @@ while True:
 Properly handles CoreFoundation memory:
 
 - `CFStringRef` created by `AudioComponentCopyName` is released via `CFRelease`
+
 - CFString conversion uses `CFStringGetCString` with proper buffer management
+
 - No memory leaks
 
 ## Test Coverage
@@ -262,15 +266,25 @@ Properly handles CoreFoundation memory:
 Added **11 comprehensive tests** (`tests/test_utilities.py::TestAudioUnitDiscovery`):
 
 1. `test_list_available_audio_units` - List all AudioUnits
+
 2. `test_list_available_audio_units_filter_by_type` - Filter by type
+
 3. `test_find_audio_unit_by_name_audelay` - Find AUDelay by name, returns AudioComponent
+
 4. `test_find_audio_unit_by_name_case_insensitive` - Case-insensitive matching
+
 5. `test_find_audio_unit_by_name_not_found` - Handle not found
+
 6. `test_find_audio_unit_by_name_partial_match` - Substring matching
+
 7. `test_find_audio_unit_create_instance` - Create AudioUnit instance from component
+
 8. `test_audio_effects_chain_add_effect_by_name` - Chain integration
+
 9. `test_audio_effects_chain_add_effect_by_name_not_found` - Error handling
+
 10. `test_audio_effects_chain_by_name_complete_workflow` - Full workflow
+
 11. `test_get_audiounit_names` - Get list of all AudioUnit names
 
 **All tests passing:** [x] **35/35 passed, 7 skipped**
@@ -280,7 +294,9 @@ Added **11 comprehensive tests** (`tests/test_utilities.py::TestAudioUnitDiscove
 On a typical macOS system:
 
 - **676 AudioUnits** enumerated
+
 - Search time: **< 100ms** for iteration through all components
+
 - No caching (fresh search each time)
 
 ## Backwards Compatibility
@@ -288,7 +304,9 @@ On a typical macOS system:
 **100% backward compatible** - all existing code continues to work:
 
 - FourCC-based approach still supported and recommended for performance-critical code
+
 - Name-based approach is additional convenience layer
+
 - Both can be mixed in the same codebase
 
 ## Benefits
@@ -320,24 +338,25 @@ print(f"Available: {', '.join(names[:5])}...")
 ## Files Modified
 
 - `src/coremusic/capi.pyx` - Added 3 functions (+62 lines)
+
 - `src/coremusic/utilities.py` - Added 3 functions + 1 method (+175 lines)
-  - `find_audio_unit_by_name()` - Returns AudioComponent objects
-  - `list_available_audio_units()` - Returns detailed list of dicts
-  - `get_audiounit_names()` - Returns simple list of names
-  - `AudioEffectsChain.add_effect_by_name()` - Convenience method
+    - `find_audio_unit_by_name()` - Returns AudioComponent objects
+
+    - `list_available_audio_units()` - Returns detailed list of dicts
+
+    - `get_audiounit_names()` - Returns simple list of names
+
+    - `AudioEffectsChain.add_effect_by_name()` - Convenience method
+
 - `src/coremusic/__init__.py` - Exported 3 new functions
+
 - `tests/test_utilities.py` - Added 11 comprehensive tests (+120 lines)
+
 - `tests/demos/demo_utilities.py` - Added Example 10 (+50 lines) (file removed in `fb50106`; the directory was removed later)
 
 ## Summary
 
-[x] **Complete implementation** of name-based AudioUnit lookup matching your C++ pattern
-[x] **676 AudioUnits** discoverable on macOS
-[x] **'AUDelay'** and all other Apple AudioUnits findable by name
-[x] **11 tests passing** with 100% success rate
-[x] **Returns AudioComponent objects** - can create instances directly
-[x] **Zero breaking changes** - fully backward compatible
-[x] **Production ready** - proper error handling and memory management
+[x] **Complete implementation** of name-based AudioUnit lookup matching your C++ pattern [x] **676 AudioUnits** discoverable on macOS [x] **'AUDelay'** and all other Apple AudioUnits findable by name [x] **11 tests passing** with 100% success rate [x] **Returns AudioComponent objects** - can create instances directly [x] **Zero breaking changes** - fully backward compatible [x] **Production ready** - proper error handling and memory management
 
 The answer to your question: **Yes, AudioUnits can now be loaded by name!**
 

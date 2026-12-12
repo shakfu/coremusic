@@ -153,6 +153,9 @@ Link operations are thread-safe, but use audio thread for time-critical operatio
 ## See Also
 
 - [API Reference](../api/index.md) - Complete API reference
+
 - [AudioUnit Hosting](audiounit_hosting.md) - AudioUnit plugin hosting
+
 - [MIDI Processing](midi_processing.md) - MIDI I/O and processing
-- Ableton Link documentation: https://ableton.github.io/link/
+
+- Ableton Link documentation: <https://ableton.github.io/link/>

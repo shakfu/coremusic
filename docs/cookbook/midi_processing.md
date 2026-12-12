@@ -24,20 +24,17 @@ Locate a specific MIDI device:
 
 ### How Incoming Packets Arrive
 
-CoreMIDI delivers incoming data as *packets* on its own high-priority receive
-thread. A packet is not the same thing as a MIDI message:
+CoreMIDI delivers incoming data as *packets* on its own high-priority receive thread. A packet is not the same thing as a MIDI message:
 
 - One packet may contain several complete messages that arrived together.
+
 - A large system-exclusive dump is spread across consecutive packets.
+
 - Real-time bytes such as clock may be interleaved inside another message.
 
-`MIDIMessageSplitter` turns a stream of packet payloads back into individual
-messages, holding the state needed to span packets. Timestamps are host times
-(mach absolute ticks); convert them with `capi.midi_host_time_to_seconds`.
+`MIDIMessageSplitter` turns a stream of packet payloads back into individual messages, holding the state needed to span packets. Timestamps are host times (mach absolute ticks); convert them with `capi.midi_host_time_to_seconds`.
 
-An input port buffers packets by default, so the owning thread controls when
-Python code runs. Pass a callback instead only when you need the lowest
-possible latency and can guarantee the callback never blocks.
+An input port buffers packets by default, so the owning thread controls when Python code runs. Pass a callback instead only when you need the lowest possible latency and can guarantee the callback never blocks.
 
 ### Receive MIDI Messages
 
@@ -47,15 +44,11 @@ Poll the port from your own loop:
 --8<-- "examples/cookbook/midi_processing/receive_poll.py:example"
 ```
 
-If the loop cannot keep up, the oldest packets are discarded once the buffer is
-full. Check `capi.midi_input_dropped(input_port)` to detect this, and raise
-`queue_size` on `midi_input_port_create` if it happens.
+If the loop cannot keep up, the oldest packets are discarded once the buffer is full. Check `capi.midi_input_dropped(input_port)` to detect this, and raise `queue_size` on `midi_input_port_create` if it happens.
 
 ### Receive with a Callback
 
-A callback runs on the CoreMIDI receive thread, so it must be short and must
-not block, allocate heavily, or acquire locks held by slow code. Exceptions
-raised inside it are swallowed rather than propagated into the framework.
+A callback runs on the CoreMIDI receive thread, so it must be short and must not block, allocate heavily, or acquire locks held by slow code. Exceptions raised inside it are swallowed rather than propagated into the framework.
 
 ```python
 --8<-- "examples/cookbook/midi_processing/receive_callback.py:example"
@@ -137,8 +130,7 @@ Scale note velocities:
 
 Record MIDI to a list with timestamps:
 
-Message times come from the packet host timestamp rather than the wall clock,
-so they stay accurate even if the polling loop is briefly delayed.
+Message times come from the packet host timestamp rather than the wall clock, so they stay accurate even if the polling loop is briefly delayed.
 
 ```python
 --8<-- "examples/cookbook/midi_processing/record.py:example"
@@ -180,10 +172,7 @@ Handle MIDI errors gracefully:
 
 ### Timing Precision
 
-MIDI timestamps are host times: mach absolute ticks on the same monotonic clock
-CoreAudio uses. Schedule ahead of the current time rather than sending at the
-moment the note should sound, so the CoreMIDI server absorbs the jitter of your
-own loop. A timestamp of 0 means "as soon as possible".
+MIDI timestamps are host times: mach absolute ticks on the same monotonic clock CoreAudio uses. Schedule ahead of the current time rather than sending at the moment the note should sound, so the CoreMIDI server absorbs the jitter of your own loop. A timestamp of 0 means "as soon as possible".
 
 ```python
 --8<-- "examples/cookbook/midi_processing/timing.py:example"
@@ -191,12 +180,9 @@ own loop. A timestamp of 0 means "as soon as possible".
 
 ### Thread Safety
 
-CoreMIDI receives on its own thread. Polling with `midi_input_poll` keeps every
-Python object you touch on your own thread, which is the simpler and safer
-default.
+CoreMIDI receives on its own thread. Polling with `midi_input_poll` keeps every Python object you touch on your own thread, which is the simpler and safer default.
 
-A callback passed to `midi_input_port_create` runs on the CoreMIDI receive
-thread instead. Keep it to a hand-off, and do the real work elsewhere:
+A callback passed to `midi_input_port_create` runs on the CoreMIDI receive thread instead. Keep it to a hand-off, and do the real work elsewhere:
 
 ```python
 --8<-- "examples/cookbook/midi_processing/thread_safety.py:example"
@@ -205,6 +191,9 @@ thread instead. Keep it to a hand-off, and do the real work elsewhere:
 ## See Also
 
 - [API Reference](../api/index.md) - Complete API reference
+
 - [AudioUnit Hosting](audiounit_hosting.md) - AudioUnit plugin hosting (instruments)
+
 - [Link Integration](link_integration.md) - Ableton Link tempo sync
-- CoreMIDI documentation: https://developer.apple.com/documentation/coremidi
+
+- CoreMIDI documentation: <https://developer.apple.com/documentation/coremidi>

@@ -1,13 +1,8 @@
 # Real-Time Audio Recipes
 
-Practical recipes for real-time audio processing, built on
-`coremusic.audio.streaming`: `AudioInputStream` pulls blocks from the input
-device, `AudioOutputStream` pushes blocks to the output device, and
-`AudioProcessor` wires the two together through a function of yours.
+Practical recipes for real-time audio processing, built on `coremusic.audio.streaming`: `AudioInputStream` pulls blocks from the input device, `AudioOutputStream` pushes blocks to the output device, and `AudioProcessor` wires the two together through a function of yours.
 
-Every callback below runs on the audio thread. Allocate nothing, block on
-nothing, and return promptly - anything slower becomes an audible dropout,
-counted in `overruns` and `underruns`.
+Every callback below runs on the audio thread. Allocate nothing, block on nothing, and return promptly - anything slower becomes an audible dropout, counted in `overruns` and `underruns`.
 
 ## Record Audio from Input Device
 
@@ -44,4 +39,5 @@ Read the input, process it, and play the result.
 ## See Also
 
 - [Audio Processing](audio_processing.md) - Audio processing recipes
+
 - [File Operations](file_operations.md) - File I/O recipes

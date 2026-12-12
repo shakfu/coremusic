@@ -26,8 +26,7 @@ Resample audio to different sample rate using ExtendedAudioFile.
 --8<-- "examples/cookbook/audio_processing/resample_audio.py:example"
 ```
 
-`convert_audio_file` wraps the converter. To drive it yourself - to process
-while you resample, say - set a client format on the input and copy:
+`convert_audio_file` wraps the converter. To drive it yourself - to process while you resample, say - set a client format on the input and copy:
 
 ```python
 --8<-- "examples/cookbook/audio_processing/resample_audio.py:manual"
@@ -49,8 +48,7 @@ Split long audio file into smaller segments.
 --8<-- "examples/cookbook/audio_processing/split_audio.py:fixed"
 ```
 
-To cut on musical boundaries rather than a fixed grid, let `AudioSlicer`
-detect onsets:
+To cut on musical boundaries rather than a fixed grid, let `AudioSlicer` detect onsets:
 
 ```python
 --8<-- "examples/cookbook/audio_processing/split_audio.py:onsets"
@@ -67,5 +65,7 @@ Concatenate multiple audio files into one.
 ## See Also
 
 - [File Operations](file_operations.md) - File I/O recipes
+
 - [Performance Guide](../guides/performance.md) - Performance optimization
+
 - [AudioFile API](../api/audio_file.md) - AudioFile API reference

@@ -5,7 +5,9 @@ This tutorial covers audio effects processing using AudioUnits with coremusic.
 ## Prerequisites
 
 - coremusic installed and built
+
 - Basic Python knowledge
+
 - Audio files to process
 
 ## Understanding AudioUnits
@@ -13,8 +15,11 @@ This tutorial covers audio effects processing using AudioUnits with coremusic.
 AudioUnits are macOS audio plugins that process audio:
 
 - **Effects (aufx)**: Modify audio (reverb, delay, EQ, compression)
+
 - **Instruments (aumu)**: Generate audio from MIDI
+
 - **Generators (augn)**: Generate audio (test tones, noise)
+
 - **Mixers (aumx)**: Mix multiple audio streams
 
 ## Discovering Available Effects
@@ -70,9 +75,7 @@ coremusic plugin info AUDelay
 --8<-- "examples/tutorials/effects_processing/chains.py:descriptors"
 ```
 
-`AudioEffectsChain` builds an AUGraph, which runs live and feeds the output
-device. When you want to push your own blocks through the same effects and get
-the processed audio back, use `AudioUnitChain` from the plugin host:
+`AudioEffectsChain` builds an AUGraph, which runs live and feeds the output device. When you want to push your own blocks through the same effects and get the processed audio back, use `AudioUnitChain` from the plugin host:
 
 ```python
 --8<-- "examples/tutorials/effects_processing/chains.py:plugin-chain"
@@ -154,10 +157,13 @@ coremusic plugin preset list AUDelay
 ## Next Steps
 
 - [AudioUnit Hosting Cookbook](../cookbook/audiounit_hosting.md) - Advanced AudioUnit hosting
+
 - [Audio Playback](audio_playback.md) - Play processed audio
+
 - [Real-Time Audio Cookbook](../cookbook/real_time_audio.md) - Real-time processing techniques
 
 ## See Also
 
 - [API Reference](../api/index.md) - Complete API reference
+
 - [CLI Guide](../guides/cli.md) - CLI plugin commands

@@ -5,7 +5,9 @@ This tutorial covers audio playback using coremusic, from simple file playback t
 ## Prerequisites
 
 - coremusic installed and built
+
 - Basic Python knowledge
+
 - Audio files to play (WAV, AIFF, MP3, M4A, etc.)
 
 ## Simple File Playback
@@ -57,18 +59,13 @@ coremusic device list
 
 ## Streaming Playback
 
-`AudioPlayer` reads the file for you. When you need to produce the samples
-yourself - a synthesiser, a decoder, a live effect - use
-`AudioOutputStream`, which pulls blocks from a generator you supply:
+`AudioPlayer` reads the file for you. When you need to produce the samples yourself - a synthesiser, a decoder, a live effect - use `AudioOutputStream`, which pulls blocks from a generator you supply:
 
 ```python
 --8<-- "examples/tutorials/audio_playback/streaming.py:example"
 ```
 
-The generator returns interleaved float32 as raw bytes and must return
-promptly: it runs on the audio thread, where a slow call becomes an audible
-dropout. `stream.latency` reports the round-trip latency of the configured
-buffer size.
+The generator returns interleaved float32 as raw bytes and must return promptly: it runs on the audio thread, where a slow call becomes an audible dropout. `stream.latency` reports the round-trip latency of the configured buffer size.
 
 ## Async Playback
 
@@ -86,8 +83,7 @@ Route audio through AudioUnit effects during playback:
 --8<-- "examples/tutorials/audio_playback/effects.py:live-chain"
 ```
 
-That chain processes live input. To hear a *file* through an effect, render it
-through the plugin and play the result:
+That chain processes live input. To hear a *file* through an effect, render it through the plugin and play the result:
 
 ```python
 --8<-- "examples/tutorials/audio_playback/effects.py:offline"
@@ -101,8 +97,7 @@ Play to a specific audio device:
 --8<-- "examples/tutorials/audio_playback/devices.py:list"
 ```
 
-CoreAudio routes playback to the default output device, so selecting a device
-means making it the default for the duration:
+CoreAudio routes playback to the default output device, so selecting a device means making it the default for the duration:
 
 ```python
 --8<-- "examples/tutorials/audio_playback/devices.py:select"
@@ -135,10 +130,13 @@ A simple command-line music player:
 ## Next Steps
 
 - [Audio Recording](audio_recording.md) - Record audio from input devices
+
 - [Audio Processing Cookbook](../cookbook/audio_processing.md) - Process and manipulate audio
+
 - [AudioUnit Hosting Cookbook](../cookbook/audiounit_hosting.md) - Use AudioUnit effects
 
 ## See Also
 
 - [API Reference](../api/index.md) - Complete API reference
+
 - [Real-Time Audio Cookbook](../cookbook/real_time_audio.md) - Real-time audio techniques

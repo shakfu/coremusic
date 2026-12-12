@@ -34,10 +34,13 @@
 
 - [Handmade Hero: forum posts re coreaudio](https://hero.handmade.network/forums/code-discussion/t/56-mac_os_x_coreaudio_reference_setup_code)
 
-  - [handmade-alt-proto](https://github.com/zenmumbler/handmade-alt-proto)
-  - [osx port of handmade hero](https://github.com/itfrombit/osx_handmade)
-  - [osx_handmade_minimal](https://github.com/itfrombit/osx_handmade_minimal)
-  - [makebundle](https://gist.github.com/framkant/1c135f8d6d012ceceda6)
+    - [handmade-alt-proto](https://github.com/zenmumbler/handmade-alt-proto)
+
+    - [osx port of handmade hero](https://github.com/itfrombit/osx_handmade)
+
+    - [osx_handmade_minimal](https://github.com/itfrombit/osx_handmade_minimal)
+
+    - [makebundle](https://gist.github.com/framkant/1c135f8d6d012ceceda6)
 
 ## Examples
 

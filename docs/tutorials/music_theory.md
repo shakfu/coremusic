@@ -1,16 +1,17 @@
 # Music Theory Primitives
 
-This tutorial covers the music theory primitives available in the
-`coremusic.music` module for working with notes, intervals, scales,
-and chords.
+This tutorial covers the music theory primitives available in the `coremusic.music` module for working with notes, intervals, scales, and chords.
 
 ## Overview
 
 The music module provides:
 
 - **Note**: Musical note with MIDI number, name, octave, and frequency
+
 - **Interval**: Distance between two notes with quality (major, minor, perfect)
+
 - **Scale**: 25+ scale types including modes and exotic scales
+
 - **Chord**: 35+ chord types from triads to extended/altered chords
 
 ## Music Theory Basics
@@ -66,4 +67,5 @@ Convert between note names and MIDI numbers:
 ## See Also
 
 - [Async Audio](async_audio.md) - Asynchronous audio processing
+
 - [Audio File Basics](audio_file_basics.md) - Working with audio files

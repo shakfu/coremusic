@@ -9,13 +9,21 @@
 ## Key Features
 
 - **Dual API Design**: Both functional (C-style) and object-oriented (Pythonic) APIs
+
 - **Complete Framework Coverage**: CoreAudio, AudioToolbox, AudioUnit, and CoreMIDI
+
 - **High Performance**: Cython-based with near-native C performance
+
 - **Automatic Resource Management**: Context managers and automatic cleanup
+
 - **Professional Audio Support**: Real-time processing, multi-channel audio, hardware control
+
 - **Comprehensive MIDI**: MIDI 1.0/2.0 support, device management, advanced routing
+
 - **Precise Timing & Sync**: CoreAudioClock for audio/MIDI synchronization and tempo control
+
 - **Music Theory**: Notes, scales, chords, intervals, and harmonic analysis
+
 - **Command Line Interface**: CLI for audio analysis, conversion, and MIDI operations
 
 ## Quick Start

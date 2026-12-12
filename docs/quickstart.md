@@ -180,12 +180,17 @@ Analysis Commands:
 ## Next Steps
 
 - [Getting Started](getting_started.md) - Detailed installation and setup
+
 - [Tutorials](tutorials/index.md) - Step-by-step tutorials
+
 - [Cookbook](cookbook/index.md) - Ready-to-use recipes
+
 - [API Reference](api/index.md) - Complete API reference
 
 ## Getting Help
 
 - Check the [API Reference](api/index.md) for detailed documentation
+
 - See [Tutorials](tutorials/index.md) for worked examples
-- Report issues at https://github.com/shakfu/coremusic/issues
+
+- Report issues at <https://github.com/shakfu/coremusic/issues>

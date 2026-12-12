@@ -5,7 +5,9 @@ This tutorial covers the fundamentals of working with audio files using coremusi
 ## Prerequisites
 
 - coremusic installed and built
+
 - Basic Python knowledge
+
 - An audio file to work with (WAV, AIFF, or MP3)
 
 ## Opening and Reading Files
@@ -21,7 +23,9 @@ The recommended approach uses the `AudioFile` class with context managers:
 **Advantages:**
 
 - Automatic resource cleanup
+
 - Exception-safe
+
 - Pythonic and readable
 
 ### Using the Functional API
@@ -70,11 +74,13 @@ Audio data is read in packets (frames):
 **Parameters:**
 
 - `start_packet`: Starting packet number (0-indexed)
+
 - `num_packets`: Number of packets to read
 
 **Returns:**
 
 - `data`: Raw audio data as bytes
+
 - `packets_read`: Actual number of packets read
 
 ### Reading in Chunks

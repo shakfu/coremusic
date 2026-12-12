@@ -1,30 +1,29 @@
 # Error Decorator Refactoring Analysis
 
-**Status:** Deferred - Implementation complete, refactoring pending
-**Date:** October 2025
+**Status:** Deferred - Implementation complete, refactoring pending **Date:** October 2025
 
 This document analyzes the potential refactoring of existing error handling code to use the new decorator pattern implemented in `src/coremusic/os_status.py`.
 
-> **Historical.** This note predates the 0.2.3 package reorganisation, which
-> dissolved the flat modules into domain subpackages: `objects.py` into
-> `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`,
-> `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`.
-> Paths below are as they were when it was written.
-> The error-handling sites counted under `objects.py` are now spread across `src/coremusic/audio/` and `src/coremusic/midi/`.
+> **Historical.** This note predates the 0.2.3 package reorganisation, which dissolved the flat modules into domain subpackages: `objects.py` into `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`, `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`. Paths below are as they were when it was written. The error-handling sites counted under `objects.py` are now spread across `src/coremusic/audio/` and `src/coremusic/midi/`.
 
 ## Overview
 
 New error handling decorators have been implemented and tested (64/64 tests passing):
 
 - `@check_os_status` - Check OSStatus return values
+
 - `@check_return_status` - Check (result, status) tuples
+
 - `@raises_on_error` - Convert None/empty returns to exceptions
+
 - `@handle_exceptions` - Enhance error messages with context
 
 New buffer utilities have been implemented:
 
 - `AudioStreamBasicDescription` dataclass for type-safe format handling
+
 - Buffer packing/unpacking utilities
+
 - Format conversion helpers
 
 ## Before-and-After Example
@@ -250,7 +249,9 @@ def open(self) -> "AudioFile":
 ### 2. Less Boilerplate
 
 - **Before**: 8 lines for `open()` (3 lines try-except boilerplate)
+
 - **After**: 5 lines for `open()` (no try-except needed)
+
 - **Reduction**: ~30% less code
 
 ### 3. Better Error Messages
@@ -273,21 +274,29 @@ Suggestion: Verify the file path exists and is spelled correctly
 **Before**: `AudioFormat` (simple dataclass)
 
 - No validation
+
 - Manual FourCC conversion
+
 - No helper methods
 
 **After**: `AudioStreamBasicDescription` with validation and helper methods
 
 - Automatic validation of parameters
+
 - FourCC conversion built-in
+
 - Properties: `is_pcm`, `is_float`, `is_interleaved`, etc.
+
 - Methods: `bytes_for_frames()`, `frames_for_bytes()`
+
 - Factory methods: `pcm_float32_stereo()`, `pcm_int16_stereo()`
 
 ### 5. Consistency
 
 - All error handling follows the same pattern
+
 - Operation descriptions are clear and consistent
+
 - Exception types are explicit
 
 ## Example: Using Lower-Level capi with Decorators
@@ -332,45 +341,58 @@ except AudioFileError as e:
 Based on grep analysis, the following files have error handling that could benefit:
 
 1. **src/coremusic/objects.py** (~100+ error handling sites)
-   - AudioFile class
-   - AudioQueue class
-   - AudioUnit class
-   - MusicPlayer/MusicSequence/MusicTrack classes
-   - MIDI classes
+    - AudioFile class
+
+    - AudioQueue class
+
+    - AudioUnit class
+
+    - MusicPlayer/MusicSequence/MusicTrack classes
+
+    - MIDI classes
 
 2. **src/coremusic/audio/audiounit_host.py**
-   - AudioUnitPlugin class
-   - AudioUnitChain class
+    - AudioUnitPlugin class
+
+    - AudioUnitChain class
 
 3. **src/coremusic/audio/utilities.py**
-   - Utility functions
+    - Utility functions
 
 4. **src/coremusic/audio/analysis.py**
-   - AudioAnalyzer class
+    - AudioAnalyzer class
 
 5. **src/coremusic/midi/utilities.py**
-   - MIDI utility functions
+    - MIDI utility functions
 
 ## Migration Strategy
 
 ### Phase 1: New Code (Complete)
 
 - [x] Implement decorators in `os_status.py`
+
 - [x] Implement buffer utilities in `buffer_utils.py`
+
 - [x] Add comprehensive tests (64/64 passing)
+
 - [x] Export from main `__init__.py`
 
 ### Phase 2: Gradual Refactoring (Deferred)
 
 1. Start with AudioFile class (most used)
+
 2. Refactor one class at a time
+
 3. Run full test suite after each refactoring
+
 4. Update any tests that check exact error messages
 
 ### Phase 3: Documentation Update (Deferred)
 
 1. Update examples to show decorator usage
+
 2. Add migration guide for users extending classes
+
 3. Update API documentation
 
 ## Backward Compatibility
@@ -378,9 +400,13 @@ Based on grep analysis, the following files have error handling that could benef
 The refactoring is **100% backward compatible**:
 
 - All existing APIs remain unchanged
+
 - Error types remain the same
+
 - Only internal error handling changes
+
 - Error messages become more detailed (improvement)
+
 - No breaking changes to public API
 
 ## Testing
@@ -388,13 +414,17 @@ The refactoring is **100% backward compatible**:
 Current test coverage:
 
 - **31 tests** for error handling decorators
+
 - **33 tests** for buffer utilities
+
 - **64/64 tests passing** (100%)
 
 After refactoring, existing tests should:
 
 - Continue to pass with same functionality
+
 - May need updates if they check exact error message text
+
 - Error messages will be more detailed (generally better)
 
 ## Implementation Notes
@@ -440,9 +470,13 @@ def process_buffer(self, data):
 The decorators add minimal overhead:
 
 - Single function call wrapper
+
 - One isinstance check
+
 - String formatting only on error
+
 - **Estimated overhead**: <1% for normal operations
+
 - **Error path**: Slightly slower but with much better diagnostics
 
 ## Recommendation
@@ -450,18 +484,25 @@ The decorators add minimal overhead:
 **Defer refactoring until:**
 
 1. Major version bump (breaking change window)
+
 2. Significant new feature development
+
 3. Dedicated refactoring sprint
 
 **Proceed incrementally:**
 
 - Refactor one class at a time
+
 - Run full test suite between changes
+
 - Monitor for any issues in production usage
 
 ## References
 
 - Implementation: `src/coremusic/os_status.py`
+
 - Buffer utils: `src/coremusic/buffer_utils.py`
+
 - Tests: `tests/test_error_handling.py`, `tests/test_buffer_utils.py`
+
 - PROJECT_REVIEW.md: Section 10.1 (High Priority tasks)

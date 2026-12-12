@@ -1,15 +1,10 @@
 # Migration Guide
 
-Guide for migrating from other Python audio libraries to CoreMusic, porting
-CoreAudio C/Objective-C code to Python, and updating code written against older
-CoreMusic releases.
+Guide for migrating from other Python audio libraries to CoreMusic, porting CoreAudio C/Objective-C code to Python, and updating code written against older CoreMusic releases.
 
 ## From CoreMusic 0.2.2 and Earlier
 
-0.2.3 dissolved the `coremusic.objects` package into domain subpackages, and
-there is no compatibility shim: `import coremusic.objects` raises
-`ModuleNotFoundError`. The top-level package exports only `__version__`, so
-`coremusic.AudioFile` and similar flat names do not resolve either.
+0.2.3 dissolved the `coremusic.objects` package into domain subpackages, and there is no compatibility shim: `import coremusic.objects` raises `ModuleNotFoundError`. The top-level package exports only `__version__`, so `coremusic.AudioFile` and similar flat names do not resolve either.
 
 | Old import | New import |
 | --- | --- |
@@ -23,9 +18,7 @@ there is no compatibility shim: `import coremusic.objects` raises
 | `from coremusic.objects import CoreAudioObject, AudioPlayer, NUMPY_AVAILABLE` | `from coremusic.base import CoreAudioObject, AudioPlayer, NUMPY_AVAILABLE` |
 | `import coremusic as cm; cm.AudioFile(...)` | `from coremusic.audio import AudioFile` |
 
-The MIDI CLI was restructured at the same time - `midi device list`,
-`midi input monitor`, and `midi output send` became `midi list`,
-`midi monitor`, and `midi send`. See the [CLI Guide](cli.md).
+The MIDI CLI was restructured at the same time - `midi device list`, `midi input monitor`, and `midi output send` became `midi list`, `midi monitor`, and `midi send`. See the [CLI Guide](cli.md).
 
 The [Import Guide](imports.md) has the full package map.
 
@@ -443,34 +436,45 @@ When migrating to CoreMusic:
 
 1. **Identify Dependencies**
 
-   - Check if your code relies on cross-platform support
-   - Verify macOS version compatibility (10.13+)
-   - List external tools (ffmpeg, etc.)
+    - Check if your code relies on cross-platform support
+
+    - Verify macOS version compatibility (10.13+)
+
+    - List external tools (ffmpeg, etc.)
 
 2. **Update Imports**
 
-   - Replace library imports with CoreMusic
-   - Update API calls to CoreMusic equivalents
-   - Add NumPy if processing audio data
+    - Replace library imports with CoreMusic
+
+    - Update API calls to CoreMusic equivalents
+
+    - Add NumPy if processing audio data
 
 3. **Adapt Audio Operations**
 
-   - Convert high-level operations to CoreMusic patterns
-   - Update file I/O to use AudioFile/ExtendedAudioFile
-   - Migrate streaming code to chunked processing
+    - Convert high-level operations to CoreMusic patterns
+
+    - Update file I/O to use AudioFile/ExtendedAudioFile
+
+    - Migrate streaming code to chunked processing
 
 4. **Update MIDI Code**
 
-   - Replace MIDI library calls with CoreMIDI via CoreMusic
-   - Adapt port discovery and device enumeration
-   - Update message sending/receiving patterns
+    - Replace MIDI library calls with CoreMIDI via CoreMusic
+
+    - Adapt port discovery and device enumeration
+
+    - Update message sending/receiving patterns
 
 5. **Test Thoroughly**
 
-   - Verify audio quality and correctness
-   - Check resource cleanup and memory usage
-   - Test error handling and edge cases
-   - Benchmark performance improvements
+    - Verify audio quality and correctness
+
+    - Check resource cleanup and memory usage
+
+    - Test error handling and edge cases
+
+    - Benchmark performance improvements
 
 ## Common Migration Patterns
 
@@ -514,8 +518,11 @@ with mido.open_output() as port:
 ## See Also
 
 - [Practical recipes](../cookbook/index.md)
+
 - [Import patterns](imports.md)
+
 - [Performance optimization](performance.md)
+
 - [Complete API reference](../api/index.md)
 
 !!! note

@@ -5,11 +5,17 @@ CoreMusic provides complete integration with Ableton Link, enabling tempo synchr
 ## Table of Contents
 
 - [Overview](#overview)
+
 - [Quick Start](#quick-start)
+
 - [Link Basics](#link-basics)
+
 - [Link + CoreAudio](#link--coreaudio)
+
 - [Link + CoreMIDI](#link--coremidi)
+
 - [API Reference](#api-reference)
+
 - [Best Practices](#best-practices)
 
 ## Overview
@@ -19,16 +25,23 @@ Ableton Link is a technology that synchronizes musical beat, tempo, and phase ac
 ### What Link Provides
 
 - **Tempo Synchronization**: Share tempo (BPM) across applications
+
 - **Beat Grid Alignment**: Align beats and bars across devices
+
 - **Transport Control**: Synchronized start/stop across applications
+
 - **Network Sync**: Works over local network (WiFi/Ethernet)
+
 - **Low Latency**: Typically < 1ms on LAN
 
 ### CoreMusic Link Features
 
 1. **Link Session Management** - Complete Python wrapper for Link
+
 2. **Link + AudioPlayer** - Synchronized audio playback
+
 3. **Link + MIDI Clock** - MIDI clock messages synced to Link
+
 4. **Link + MIDI Sequencer** - Beat-accurate MIDI events
 
 ## Quick Start
@@ -307,31 +320,41 @@ class LinkMIDISequencer:
 ### Thread Safety
 
 - Use `capture_app_session_state()` from non-audio threads
+
 - Use `capture_audio_session_state()` from audio threads only
+
 - Link operations are realtime-safe (`nogil`)
 
 ### Timing Accuracy
 
 - Query Link state as close to use time as possible
+
 - Apply output latency compensation for audio sync
+
 - Use high-resolution timing for MIDI events
 
 ### Resource Management
 
 - Use context managers (`with` statement) for automatic cleanup
+
 - Disable Link when not in use to save network bandwidth
+
 - Dispose MIDI clients/ports properly
 
 ### Performance
 
 - Link state capture is lock-free (no blocking)
+
 - Keep quantum consistent across queries
+
 - Minimize work in audio/MIDI threads
 
 ### Networking
 
 - Link uses UDP multicast for discovery
+
 - Requires local network access
+
 - Typical latency < 1ms on LAN
 
 ## Troubleshooting
@@ -339,25 +362,35 @@ class LinkMIDISequencer:
 ### No Peers Found
 
 - Check firewall settings (allow UDP multicast)
+
 - Ensure devices on same network
+
 - Try enabling/disabling Link
 
 ### Timing Drift
 
 - Verify quantum is consistent
+
 - Check for output latency compensation
+
 - Ensure high-resolution timing
 
 ### MIDI Not Sending
 
 - Check MIDI port/destination IDs
+
 - Verify MIDI device is connected
+
 - Test with simple MIDI message first
 
 ## Additional Resources
 
 - [Ableton Link Official Site](https://www.ableton.com/en/link/)
+
 - [Link GitHub Repository](https://github.com/Ableton/link)
+
 - [CoreMusic demos](https://github.com/shakfu/coremusic/tree/main/demos) - including `link_sequencer.py`, a Link-synced step sequencer
+
 - [CoreAudio Documentation](https://developer.apple.com/documentation/coreaudio)
+
 - [CoreMIDI Documentation](https://developer.apple.com/documentation/coremidi)

@@ -4,16 +4,13 @@ This directory contains the documentation for coremusic, built with [MkDocs](htt
 
 ## Code Examples
 
-Doc pages do not contain their code. Each snippet lives in `examples/`, mirrored
-by page, and is pulled in with a `pymdownx.snippets` include:
+Doc pages do not contain their code. Each snippet lives in `examples/`, mirrored by page, and is pulled in with a `pymdownx.snippets` include:
 
 ```markdown
 --8<-- "examples/tutorials/midi_basics/send_note.py:example"
 ```
 
-`tests/test_examples.py` runs every one of those programs, so an example that
-stops working fails the test suite instead of reaching a reader. Edit the
-example file, not the doc page. See `examples/README.md` for the conventions.
+`tests/test_examples.py` runs every one of those programs, so an example that stops working fails the test suite instead of reaching a reader. Edit the example file, not the doc page. See `examples/README.md` for the conventions.
 
 ## Building Documentation
 
@@ -70,7 +67,9 @@ All documentation is written in Markdown. See the [MkDocs Material reference](ht
 ### Adding a Page
 
 1. Create a `.md` file in the appropriate directory
+
 2. Add it to the `nav` section in `mkdocs.yml`
+
 3. Run `make docs-serve` to preview
 
 ### API Documentation
@@ -105,5 +104,7 @@ uv run mkdocs gh-deploy
 ## See Also
 
 - [MkDocs Documentation](https://www.mkdocs.org/)
+
 - [Material for MkDocs](https://squidfunnel.github.io/mkdocs-material/)
+
 - [mkdocstrings](https://mkdocstrings.github.io/)

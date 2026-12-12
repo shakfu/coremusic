@@ -4,12 +4,7 @@
 
 This document explains the implementation of complex audio conversions (sample rate, bit depth, codec changes) in CoreMusic.
 
-> **Historical.** This note predates the 0.2.3 package reorganisation, which
-> dissolved the flat modules into domain subpackages: `objects.py` into
-> `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`,
-> `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`.
-> Paths below are as they were when it was written.
-> `AudioConverter` now lives in `src/coremusic/audio/core.py` and `convert_audio_file()` in `src/coremusic/audio/utilities.py`.
+> **Historical.** This note predates the 0.2.3 package reorganisation, which dissolved the flat modules into domain subpackages: `objects.py` into `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`, `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`. Paths below are as they were when it was written. `AudioConverter` now lives in `src/coremusic/audio/core.py` and `convert_audio_file()` in `src/coremusic/audio/utilities.py`.
 
 **STATUS: [x] IMPLEMENTED AND FULLY TESTED**
 
@@ -38,9 +33,13 @@ cm.convert_audio_file("stereo_44100.wav", "mono_48000.wav", output_format)
 **Supported conversions:**
 
 - [x] Sample rate changes (e.g., 44.1kHz → 48kHz, 48kHz → 96kHz)
+
 - [x] Bit depth changes (e.g., 16-bit → 24-bit)
+
 - [x] Channel count changes (stereo ↔ mono)
+
 - [x] Codec conversions (e.g., MP3 → AIFF) [via ExtendedAudioFile]
+
 - [x] Combined conversions (any combination of the above)
 
 ### Implementation Details
@@ -48,13 +47,16 @@ cm.convert_audio_file("stereo_44100.wav", "mono_48000.wav", output_format)
 The implementation uses two AudioConverter APIs:
 
 1. **`AudioConverterConvertBuffer`** - Simple buffer-to-buffer API
-   - Used for channel-only conversions (same sample rate and bit depth)
-   - Faster and more efficient for simple conversions
+    - Used for channel-only conversions (same sample rate and bit depth)
+
+    - Faster and more efficient for simple conversions
 
 2. **`AudioConverterFillComplexBuffer`** - Callback-based API
-   - Used for complex conversions (sample rate, bit depth)
-   - Automatically selected by `convert_audio_file()` when needed
-   - Handles variable-rate conversions via callback mechanism
+    - Used for complex conversions (sample rate, bit depth)
+
+    - Automatically selected by `convert_audio_file()` when needed
+
+    - Handles variable-rate conversions via callback mechanism
 
 ## Implementation Architecture
 
@@ -76,9 +78,13 @@ OSStatus AudioConverterFillComplexBuffer(
 **How it works:**
 
 1. AudioConverter requests output data
+
 2. When it needs input, it calls your callback function
+
 3. Your callback provides input data on demand
+
 4. AudioConverter performs conversion and fills output buffer
+
 5. Repeat until all data is converted
 
 ### Callback Function Signature
@@ -473,8 +479,7 @@ finally:
 output_ext_file.close()
 ```
 
-def _formats_match(fmt1: AudioFormat, fmt2: AudioFormat) -> bool:
-    """Check if two formats are identical"""
+def _formats_match(fmt1: AudioFormat, fmt2: AudioFormat) -> bool: """Check if two formats are identical"""
 
 ```text
 return (
@@ -683,14 +688,19 @@ def convert_audio_file_using_extended(
 **Advantages:**
 
 - [x] Already implemented in CoreMusic
+
 - [x] No new code required
+
 - [x] Handles all conversion types automatically
+
 - [x] Simple API
 
 **Disadvantages:**
 
 - [!] Less control over conversion process
+
 - [!] Cannot access intermediate conversion state
+
 - [!] May be less efficient (extra buffering)
 
 This is likely why the current status says "documented workaround provided" - ExtendedAudioFile can already do complex conversions via its client format mechanism.
@@ -786,10 +796,13 @@ The complex audio conversion feature is now fully implemented and production-rea
 **Apple Documentation:**
 
 - [AudioConverter.h](https://developer.apple.com/documentation/audiotoolbox/audioconverter)
+
 - [AudioConverterFillComplexBuffer](https://developer.apple.com/documentation/audiotoolbox/1387909-audioconverterfillcomplexbuffer)
+
 - [Audio Converter Services](https://developer.apple.com/library/archive/documentation/MusicAudio/Conceptual/CoreAudioOverview/CoreAudioEssentials/CoreAudioEssentials.html#//apple_ref/doc/uid/TP40003577-CH10-SW14)
 
 **Code Examples:**
 
 - [afconvert source code](https://opensource.apple.com/source/CarbonHeaders/CarbonHeaders-18.1/AudioToolbox.h) - Apple's audio conversion tool
+
 - [Audio File Convert Test](https://github.com/eppz/iOS.Library.eppz_kit) - Example implementations

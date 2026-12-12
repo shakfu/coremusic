@@ -5,7 +5,9 @@ This tutorial covers recording audio from input devices using coremusic.
 ## Prerequisites
 
 - coremusic installed and built
+
 - A working audio input device (built-in microphone, USB audio interface, etc.)
+
 - Basic Python knowledge
 
 ## Simple Recording
@@ -71,9 +73,7 @@ Display recording progress:
 
 ## Real-Time Monitoring
 
-`AudioRecorder` captures into a buffer; it does not report levels while it
-runs. To meter the input live, read it with `AudioInputStream`, which hands
-each block to a callback as it arrives:
+`AudioRecorder` captures into a buffer; it does not report levels while it runs. To meter the input live, read it with `AudioInputStream`, which hands each block to a callback as it arrives:
 
 ```python
 --8<-- "examples/tutorials/audio_recording/level_meter.py:example"
@@ -108,14 +108,19 @@ A complete voice recorder application:
 ### No Input Device Found
 
 1. Check System Preferences > Sound > Input
+
 2. Ensure microphone permissions are granted
+
 3. List devices with `coremusic device list --input`
 
 ### Recording is Silent
 
 1. Check input device is selected correctly
+
 2. Verify microphone is not muted
+
 3. Test with Audio MIDI Setup app
+
 4. Check input gain/volume
 
 ### Permission Denied
@@ -123,16 +128,21 @@ A complete voice recorder application:
 macOS requires microphone permission:
 
 1. Go to System Preferences > Security & Privacy > Privacy
+
 2. Select Microphone
+
 3. Enable permission for Terminal or your Python app
 
 ## Next Steps
 
 - [Audio Playback](audio_playback.md) - Play back your recordings
+
 - [Audio Processing Cookbook](../cookbook/audio_processing.md) - Process recorded audio
+
 - [Real-Time Audio Cookbook](../cookbook/real_time_audio.md) - Real-time audio monitoring
 
 ## See Also
 
 - [API Reference](../api/index.md) - Complete API reference
+
 - [CLI Guide](../guides/cli.md) - CLI recording commands

@@ -10,15 +10,11 @@ Import from the subpackage that owns the domain:
 --8<-- "examples/guides/imports/common.py:example"
 ```
 
-The top-level `coremusic` package deliberately exports nothing but
-`__version__`. There is no flat namespace: `coremusic.AudioFile` does not
-exist, and neither does the `coremusic.objects` package that earlier versions
-had. See the [Migration Guide](migration.md) if you are updating code written
-against either.
+The top-level `coremusic` package deliberately exports nothing but `__version__`. There is no flat namespace: `coremusic.AudioFile` does not exist, and neither does the `coremusic.objects` package that earlier versions had. See the [Migration Guide](migration.md) if you are updating code written against either.
 
 ## Package Map
 
-```
+```text
 coremusic/
 ├── __init__.py         # version only
 ├── capi.pyx            # functional C API - every CoreAudio/CoreMIDI call
@@ -62,11 +58,7 @@ coremusic/
 └── link.pyx            # Ableton Link: LinkSession, SessionState, Clock
 ```
 
-Classes are re-exported from each subpackage's `__init__`, so
-`from coremusic.audio import AudioAnalyzer` and
-`from coremusic.audio.analysis import AudioAnalyzer` both work. Prefer the
-short form; reach for the module path when you want to be explicit about where
-something comes from.
+Classes are re-exported from each subpackage's `__init__`, so `from coremusic.audio import AudioAnalyzer` and `from coremusic.audio.analysis import AudioAnalyzer` both work. Prefer the short form; reach for the module path when you want to be explicit about where something comes from.
 
 ## Audio
 
@@ -178,9 +170,7 @@ For the common one-liners, `coremusic.shortcuts` wraps the objects above:
 
 ## Functional API
 
-Every CoreAudio and CoreMIDI call is available from `coremusic.capi`. The
-object layer is built on it, and the two interoperate: objects expose their
-underlying id through `object_id`, and functions that take an id accept it.
+Every CoreAudio and CoreMIDI call is available from `coremusic.capi`. The object layer is built on it, and the two interoperate: objects expose their underlying id through `object_id`, and functions that take an id accept it.
 
 ```python
 --8<-- "examples/guides/imports/practices.py:functional"
@@ -194,15 +184,13 @@ underlying id through `object_id`, and functions that take an id accept it.
 --8<-- "examples/guides/imports/practices.py:specific"
 ```
 
-**Do not use wildcard imports.** They pull in a large namespace and hide where
-a name came from:
+**Do not use wildcard imports.** They pull in a large namespace and hide where a name came from:
 
 ```python
 from coremusic.audio import *   # don't
 ```
 
-**Group imports** in the usual order - standard library, third party, then
-coremusic:
+**Group imports** in the usual order - standard library, third party, then coremusic:
 
 ```python
 --8<-- "examples/guides/imports/practices.py:grouping"
@@ -210,8 +198,7 @@ coremusic:
 
 ## Optional Dependencies
 
-Some modules need extras. Import them anyway - each exposes a flag rather than
-failing at import time:
+Some modules need extras. Import them anyway - each exposes a flag rather than failing at import time:
 
 | Module | Extra | Flag |
 | --- | --- | --- |
@@ -225,24 +212,19 @@ failing at import time:
 
 ## Troubleshooting
 
-**`ModuleNotFoundError: No module named 'coremusic'`** - the package is not
-installed in the interpreter you are running. `pip install coremusic`, or
-`uv sync` in a checkout.
+**`ModuleNotFoundError: No module named 'coremusic'`** - the package is not installed in the interpreter you are running. `pip install coremusic`, or `uv sync` in a checkout.
 
-**`ModuleNotFoundError: No module named 'coremusic.objects'`** - that package
-was removed in 0.2.3. Its contents moved to `coremusic.audio`,
-`coremusic.midi`, `coremusic.exceptions`, and `coremusic.base`. See the
+**`ModuleNotFoundError: No module named 'coremusic.objects'`** - that package was removed in 0.2.3. Its contents moved to `coremusic.audio`, `coremusic.midi`, `coremusic.exceptions`, and `coremusic.base`. See the
 [Migration Guide](migration.md).
 
-**`ImportError: cannot import name 'AudioFile' from 'coremusic'`** - there is
-no flat namespace. Import from the subpackage: `from coremusic.audio import
-AudioFile`.
+**`ImportError: cannot import name 'AudioFile' from 'coremusic'`** - there is no flat namespace. Import from the subpackage: `from coremusic.audio import AudioFile`.
 
-**`ImportError` from a `.so` file** - the Cython extension is missing or built
-for another Python version. In a checkout, rebuild with `make build`.
+**`ImportError` from a `.so` file** - the Cython extension is missing or built for another Python version. In a checkout, rebuild with `make build`.
 
 ## See Also
 
 - [Migration Guide](migration.md) - updating code written for older versions
+
 - [API Reference](../api/index.md) - the classes themselves
+
 - [Quick Start](../quickstart.md) - a five-minute tour

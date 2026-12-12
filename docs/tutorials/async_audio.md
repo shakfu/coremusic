@@ -1,21 +1,25 @@
 # Async Audio Programming
 
-This tutorial covers asynchronous audio programming with coremusic, enabling
-non-blocking I/O for responsive applications.
+This tutorial covers asynchronous audio programming with coremusic, enabling non-blocking I/O for responsive applications.
 
 ## Why Async?
 
 Asynchronous programming is valuable for audio applications because:
 
 - **Responsive UIs**: File operations don't freeze your interface
+
 - **Concurrent Processing**: Process multiple files simultaneously
+
 - **Server Applications**: Handle multiple clients efficiently
+
 - **Real-time Integration**: Combine audio I/O with network operations
 
 ## Prerequisites
 
 - Python 3.11+ (for best async support)
+
 - Basic understanding of Python's `async`/`await` syntax
+
 - Familiarity with coremusic's synchronous API
 
 ## Async File Operations
@@ -136,5 +140,7 @@ async def analyze_audio(file: UploadFile):
 ## See Also
 
 - [Audio File Basics](audio_file_basics.md) - Synchronous file operations
+
 - [File Operations Cookbook](../cookbook/file_operations.md) - File operation recipes
+
 - [API Reference](../api/index.md) - API reference

@@ -1,14 +1,8 @@
 # Dependency Audit Report: Optional Dependencies
 
-**Date**: October 31, 2025
-**Issue**: Verify that numpy, scipy, and matplotlib are properly optional dependencies
+**Date**: October 31, 2025 **Issue**: Verify that numpy, scipy, and matplotlib are properly optional dependencies
 
-> **Historical.** This note predates the 0.2.3 package reorganisation, which
-> dissolved the flat modules into domain subpackages: `objects.py` into
-> `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`,
-> `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`.
-> Paths below are as they were when it was written.
-> The conditional imports audited under `objects.py` now live in the `src/coremusic/audio/` and `src/coremusic/midi/` modules, and in `src/coremusic/base.py`.
+> **Historical.** This note predates the 0.2.3 package reorganisation, which dissolved the flat modules into domain subpackages: `objects.py` into `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`, `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`. Paths below are as they were when it was written. The conditional imports audited under `objects.py` now live in the `src/coremusic/audio/` and `src/coremusic/midi/` modules, and in `src/coremusic/base.py`.
 
 ## Summary
 
@@ -23,6 +17,7 @@
 **Issue Found**:
 
 - `src/coremusic/audio/mmap_file.py` had unconditional `import numpy as np` at module level
+
 - This caused `ImportError` when importing coremusic without numpy installed
 
 **Fix Applied**:
@@ -45,18 +40,27 @@ except ImportError:
 **Runtime Checks Added**:
 
 - `MMapAudioFile.read_as_numpy()`: Raises helpful ImportError if numpy not available
+
 - `MMapAudioFile.__getitem__()`: Raises helpful ImportError for array access without numpy
 
 **Files Audited**:
 
 - [x] `src/coremusic/objects.py` - Conditional import (already correct)
+
 - [x] `src/coremusic/buffer_utils.py` - Function-level imports (lazy loading, correct)
+
 - [x] `src/coremusic/audio/analysis.py` - Conditional import (already correct)
+
 - [x] `src/coremusic/audio/slicing.py` - Conditional import (already correct)
+
 - [x] `src/coremusic/audio/visualization.py` - Conditional import (already correct)
+
 - [x] `src/coremusic/audio/utilities.py` - Conditional import (already correct)
+
 - [x] `src/coremusic/audio/streaming.py` - Function-level imports (lazy loading, correct)
+
 - [x] `src/coremusic/audio/async_io.py` - Conditional import (already correct)
+
 - [x] `src/coremusic/audio/mmap_file.py` - **FIXED** - Now conditional
 
 ### 2. SciPy Dependency [x] CORRECT
@@ -77,12 +81,15 @@ except ImportError:
   ```
 
 - All scipy functionality is isolated in the utils.scipy module
+
 - Module can be imported even without scipy installed
+
 - Functions raise clear errors when called without scipy
 
 **Files Checked**:
 
 - [x] `src/coremusic/utils/scipy.py` - Conditional import
+
 - [x] `src/coremusic/utils/__init__.py` - Safe module-level import
 
 ### 3. Matplotlib Dependency [x] CORRECT
@@ -92,14 +99,18 @@ except ImportError:
 **Implementation**:
 
 - All matplotlib imports are either:
-  - Inside try/except blocks at module level
-  - Inside functions (lazy loading)
+    - Inside try/except blocks at module level
+
+    - Inside functions (lazy loading)
+
 - Visualization module handles missing matplotlib gracefully
+
 - `MATPLOTLIB_AVAILABLE` flag exported for runtime checks
 
 **Files Checked**:
 
 - [x] `src/coremusic/audio/visualization.py` - Conditional import
+
 - [x] `src/coremusic/utils/scipy.py` - Function-level imports (lazy loading)
 
 ## Verification Tests
@@ -171,7 +182,8 @@ Install with optional dependencies:
 pip install coremusic[audio]  # includes numpy
 pip install coremusic[full]   # includes numpy, scipy, matplotlib
 ```
-```
+
+```text
 
 
 ```text
@@ -193,8 +205,11 @@ extras_require = {
 All modules properly export availability flags:
 
 - `coremusic.NUMPY_AVAILABLE`
+
 - `coremusic.audio.mmap_file.NUMPY_AVAILABLE`
+
 - `coremusic.utils.scipy.SCIPY_AVAILABLE`
+
 - `coremusic.audio.visualization.MATPLOTLIB_AVAILABLE`
 
 ## Conclusion
@@ -204,10 +219,11 @@ All modules properly export availability flags:
 The package can be installed and used without numpy, scipy, or matplotlib. When optional dependencies are not available:
 
 1. **Import succeeds** - Package always imports successfully
+
 2. **Clear errors** - Functions that require optional deps raise helpful ImportError messages
+
 3. **Feature flags** - Runtime detection via `*_AVAILABLE` flags
+
 4. **Gradual degradation** - Core functionality works without optional deps
 
-**Files Modified**: 1
-**Tests Passing**: 1170/1170 (100%)
-**Breaking Changes**: None
+**Files Modified**: 1 **Tests Passing**: 1170/1170 (100%) **Breaking Changes**: None

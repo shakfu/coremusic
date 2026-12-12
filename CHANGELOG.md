@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [0.2.11]
+
 ### Fixed
 
 - **`audio_converter_fill_complex_buffer()` read past its input** - the input callback served `input_packet_count` packets without checking them against the input's length, so an overstated count read adjacent heap memory into the converted audio. Both variants now raise `ValueError` when the count does not fit or `bytes_per_packet` is not positive; clamping was rejected because it would return truncated audio for a caller bug. The callback also stopped copying into the converter's buffer, whose capacity it is not told, and points the converter at the caller's data instead.

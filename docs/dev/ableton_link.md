@@ -4,12 +4,7 @@
 >
 > Ableton Link has been fully integrated into CoreMusic, providing professional tempo synchronization and network music capabilities. See [Implementation Status](#implementation-status) for details.
 
-> **Historical.** This note predates the 0.2.3 package reorganisation, which
-> dissolved the flat modules into domain subpackages: `objects.py` into
-> `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`,
-> `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`.
-> Paths below are as they were when it was written.
-> The Python layer shown in the diagram below is now `src/coremusic/link.pyx` plus `src/coremusic/midi/link.py`.
+> **Historical.** This note predates the 0.2.3 package reorganisation, which dissolved the flat modules into domain subpackages: `objects.py` into `audio/` and `midi/`, `utilities.py` into `audio/utilities.py`, `audiounit_host.py` into `audio/`, and `link_midi.py` into `midi/link.py`. Paths below are as they were when it was written. The Python layer shown in the diagram below is now `src/coremusic/link.pyx` plus `src/coremusic/midi/link.py`.
 
 ## Overview
 
@@ -18,10 +13,15 @@ This document describes the Ableton Link integration in CoreMusic, which provide
 **What has been implemented:**
 
 - Complete Cython wrapper for Link C++ API
+
 - Link + CoreAudio integration (beat-accurate audio playback)
+
 - Link + CoreMIDI integration (MIDI clock sync and sequencing)
+
 - 63 tests passing with comprehensive coverage
+
 - Interactive demos and complete documentation
+
 - AudioUnit plugin hosting with Link synchronization
 
 ## What is Ableton Link?
@@ -29,17 +29,25 @@ This document describes the Ableton Link integration in CoreMusic, which provide
 Ableton Link is a **tempo synchronization protocol** that allows multiple music applications running on different devices to:
 
 - Share a common **tempo (BPM)**
+
 - Synchronize **beat grid/phase** across applications
+
 - Share **transport state** (play/stop) optionally
+
 - Automatically discover and connect peers on the local network
 
 ### Key Features
 
 - **Zero-configuration networking**: Automatic peer discovery
+
 - **Sub-millisecond synchronization**: Precise beat alignment
+
 - **Clock drift compensation**: Maintains sync despite hardware differences
+
 - **Realtime-safe**: Designed for audio thread usage
+
 - **Cross-platform**: macOS, Linux, Windows, iOS, Android
+
 - **Open source**: GPLv2+ with proprietary licensing option
 
 ## Key Components of Link
@@ -49,7 +57,9 @@ Ableton Link is a **tempo synchronization protocol** that allows multiple music 
 **Main Classes:**
 
 - `Link` - Main session participant (non-copyable, non-movable)
+
 - `SessionState` - Timeline and transport state snapshot
+
 - `Clock` - Platform-specific timing abstraction
 
 **Key Methods:**
@@ -124,8 +134,11 @@ struct Clock {
 **Key Properties:**
 
 - Header-only C++11 library
+
 - Requires ASIO-standalone for networking (git submodule)
+
 - No compiled dependencies
+
 - Platform macro: `LINK_PLATFORM_MACOSX=1`
 
 ### 3. CoreAudio Integration Example
@@ -196,10 +209,15 @@ CoreMusic already has the complete infrastructure needed for Link integration:
 CoreMusic could benefit from Link by providing:
 
 1. **Multi-device synchronization** - Sync multiple audio applications
+
 2. **Network tempo sharing** - Collaborative music creation
+
 3. **Beat-accurate playback** - Quantized starts/loops
+
 4. **Transport synchronization** - Shared play/stop state
+
 5. **DAW integration** - Sync with Ableton Live, Bitwig, etc.
+
 6. **Professional workflows** - Industry-standard sync protocol
 
 ## Integration Architecture
@@ -1082,26 +1100,39 @@ session.monitor(duration=30)
 ### Immediate Value
 
 1. **Multi-device synchronization** - Sync multiple Python audio scripts
+
 2. **DAW integration** - Work alongside Ableton Live, Bitwig, etc.
+
 3. **Network music** - Collaborative performances over LAN
+
 4. **Beat-accurate loops** - Quantized playback start/stop
+
 5. **Professional workflows** - Industry-standard sync in Python
 
 ### Technical Advantages
 
 1. **No additional frameworks** - Link is header-only C++
+
 2. **Proven technology** - Used in 100+ professional applications
+
 3. **Robust networking** - Auto-discovery, reconnection, NAT traversal
+
 4. **Realtime-safe** - Designed for audio threads from the ground up
+
 5. **Cross-platform** - Works on macOS, Linux, Windows
+
 6. **Active development** - Maintained by Ableton
 
 ### CoreMusic Enhancement
 
 1. **Complete audio framework** - CoreAudio + MIDI + synchronization
+
 2. **Unique capability** - No other Python Link wrapper exists
+
 3. **Low-level access** - Full control over both CoreAudio and Link
+
 4. **Professional positioning** - Enables serious music production in Python
+
 5. **Educational value** - Learn professional audio synchronization
 
 ## Challenges & Solutions
@@ -1289,7 +1320,8 @@ git submodule update --init --recursive
 # Install
 pip install -e .
 ```
-```
+
+```text
 
 ### API Documentation
 
@@ -1536,8 +1568,13 @@ CoreMusic now enables professional music production workflows that previously re
 ## References
 
 - [Ableton Link Repository](https://github.com/Ableton/link)
+
 - [Link Documentation](http://ableton.github.io/link)
+
 - [Link Guidelines PDF](thirdparty/link/Ableton%20Link%20Guidelines.pdf)
+
 - [Link Test Plan](thirdparty/link/TEST-PLAN.md)
+
 - [CoreAudio Programming Guide](https://developer.apple.com/library/archive/documentation/MusicAudio/Conceptual/CoreAudioOverview/)
+
 - [mach_absolute_time() Documentation](https://developer.apple.com/documentation/kernel/1462446-mach_absolute_time)

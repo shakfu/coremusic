@@ -7,7 +7,9 @@ This guide will help you get started with coremusic, from installation through y
 Before installing coremusic, ensure you have:
 
 - **macOS**: CoreAudio and CoreMIDI frameworks are macOS-specific
+
 - **Python 3.10+**: Python 3.10 or higher is required
+
 - **Xcode Command Line Tools**: Required for framework headers
 
 Install Xcode Command Line Tools:
@@ -34,28 +36,28 @@ uv add coremusic
 
 1. Clone the repository:
 
-   ```bash
-   git clone https://github.com/shakfu/coremusic.git
-   cd coremusic
-   ```
+    ```bash
+    git clone https://github.com/shakfu/coremusic.git
+    cd coremusic
+    ```
 
 2. Install with uv (recommended):
 
-   ```bash
-   uv sync
-   ```
+    ```bash
+    uv sync
+    ```
 
 3. Build the extension:
 
-   ```bash
-   make
-   ```
+    ```bash
+    make
+    ```
 
 4. Verify installation:
 
-   ```bash
-   make test
-   ```
+    ```bash
+    make test
+    ```
 
 ## Understanding the Dual API
 
@@ -68,15 +70,21 @@ The functional API provides direct access to CoreAudio C functions:
 **Advantages:**
 
 - Direct mapping to CoreAudio C APIs
+
 - Maximum performance and control
+
 - Familiar interface for CoreAudio developers
+
 - Fine-grained resource management
 
 **Use when:**
 
 - Maximum performance is critical
+
 - Porting existing CoreAudio C code
+
 - Need fine-grained control over resource lifetimes
+
 - Building low-level audio processing components
 
 **Example:**
@@ -92,16 +100,23 @@ The object-oriented API provides Pythonic wrappers with automatic resource manag
 **Advantages:**
 
 - Automatic cleanup with context managers
+
 - Type safety with proper Python classes
+
 - Pythonic patterns (properties, iteration, operators)
+
 - Resource safety preventing memory leaks
+
 - IDE autocompletion and type hints
 
 **Use when:**
 
 - Building new applications
+
 - Rapid prototyping and development
+
 - Team development where code safety is important
+
 - Working with complex audio workflows
 
 **Example:**
@@ -165,8 +180,11 @@ Create a MIDI monitor that displays incoming messages:
 Now that you've created your first applications, explore:
 
 - [Tutorials](tutorials/index.md) - Step-by-step tutorials for common tasks
+
 - [Cookbook](cookbook/index.md) - Ready-to-use recipes for audio processing
+
 - [Examples](examples/index.md) - Complete example applications
+
 - [API Reference](api/index.md) - Detailed API reference
 
 ## Common Patterns
@@ -203,40 +221,45 @@ If you encounter build errors:
 
 1. Ensure Xcode Command Line Tools are installed:
 
-   ```bash
-   xcode-select --install
-   ```
+    ```bash
+    xcode-select --install
+    ```
 
 2. Clean and rebuild:
 
-   ```bash
-   make clean
-   make
-   ```
+    ```bash
+    make clean
+    make
+    ```
 
 3. If using uv, ensure dependencies are synced:
 
-   ```bash
-   uv sync --reinstall-package coremusic
-   ```
+    ```bash
+    uv sync --reinstall-package coremusic
+    ```
 
 ### Runtime Errors
 
 **"Module not found" errors:**
 
 - Ensure you're running Python from the project directory
+
 - Verify the extension was built: `ls src/coremusic/*.so`
 
 **Audio playback issues:**
 
 - Check audio file format is supported (WAV, AIFF, MP3, etc.)
+
 - Verify audio file exists and is not corrupted
+
 - Ensure macOS audio system is working
 
 **MIDI issues:**
 
 - Check MIDI devices are connected and powered on
+
 - Verify MIDI devices appear in Audio MIDI Setup app
+
 - Ensure no other application is exclusively using MIDI devices
 
 ## Getting Help
@@ -244,10 +267,16 @@ If you encounter build errors:
 If you encounter issues:
 
 1. Check the [API Reference](api/index.md) for detailed function documentation
+
 2. Review the [Examples](examples/index.md) for working code samples
+
 3. Search existing issues on GitHub
+
 4. Create a new issue with:
-   - Your macOS version
-   - Python version
-   - Complete error message
-   - Minimal code to reproduce the issue
+    - Your macOS version
+
+    - Python version
+
+    - Complete error message
+
+    - Minimal code to reproduce the issue

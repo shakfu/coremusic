@@ -1,20 +1,21 @@
 # MIDI Transformation Pipeline
 
-This tutorial covers the MIDI transformation pipeline for loading, transforming,
-and saving MIDI files using composable transformers.
+This tutorial covers the MIDI transformation pipeline for loading, transforming, and saving MIDI files using composable transformers.
 
 ## Overview
 
-The `coremusic.midi.transform` module provides a pipeline architecture for
-processing MIDI sequences. Transformers can be chained together to create
-complex processing workflows.
+The `coremusic.midi.transform` module provides a pipeline architecture for processing MIDI sequences. Transformers can be chained together to create complex processing workflows.
 
 **Key Features:**
 
 - Load and save Standard MIDI Files
+
 - Composable transformer pipeline
+
 - 15+ built-in transformers for pitch, time, velocity, and filtering
+
 - Reproducible results with seed parameters
+
 - Fluent API for easy chaining
 
 ## Quick Start
@@ -190,5 +191,7 @@ Here's a complete workflow processing a MIDI file:
 ## See Also
 
 - [Music Theory](music_theory.md) - Music theory fundamentals
+
 - `coremusic.midi.utilities` - MIDI file I/O
+
 - `coremusic.midi.link` - Ableton Link integration

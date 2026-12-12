@@ -44,8 +44,7 @@ Read a specific time range from an audio file:
 
 ### Write Metadata Tags
 
-Write metadata tags (title, artist, album, etc.) to audio files. The file must
-be opened with `writable=True`. Writable formats include CAF and AIFF (not WAV).
+Write metadata tags (title, artist, album, etc.) to audio files. The file must be opened with `writable=True`. Writable formats include CAF and AIFF (not WAV).
 
 ```python
 --8<-- "examples/cookbook/file_operations/metadata_tags.py:example"
@@ -100,4 +99,5 @@ afconvert -f caff -d LEI16 input.wav output.caf
 ## See Also
 
 - [Audio File Basics](../tutorials/audio_file_basics.md) - Audio file fundamentals
+
 - [AudioFile API](../api/audio_file.md) - AudioFile API reference

@@ -10,7 +10,7 @@ Best practices, benchmarks, and optimization techniques for achieving optimal pe
 
 CoreMusic uses a hybrid architecture for optimal performance:
 
-```
+```text
 ┌─────────────────────────────────────────────┐
 │ Python Layer (High-Level OO API)           │
 │ - Convenience and safety                    │
@@ -49,22 +49,31 @@ CoreMusic uses a hybrid architecture for optimal performance:
 **Use Object-Oriented API when:**
 
 - Development speed is priority
+
 - Code readability matters
+
 - Automatic cleanup is desired
+
 - Overhead is acceptable (<10%)
 
 **Use Functional API when:**
 
 - Maximum performance is critical
+
 - Processing large files (>100MB)
+
 - Building low-level tools
+
 - Need explicit control
 
 **Use Cython callbacks when:**
 
 - Real-time audio processing
+
 - Custom DSP implementations
+
 - Latency-sensitive operations
+
 - Need to avoid Python GIL
 
 ### Performance Comparison
@@ -75,7 +84,7 @@ CoreMusic uses a hybrid architecture for optimal performance:
 
 Expected Results:
 
-```
+```text
 OO API: 0.0523s
 Functional API: 0.0498s
 Overhead: 5.0%
@@ -138,7 +147,7 @@ Pre-allocate buffers for large operations:
 
 Expected Results:
 
-```
+```text
 Buffer 512: 12.5 Mframes/sec
 Buffer 1024: 18.2 Mframes/sec
 Buffer 2048: 22.3 Mframes/sec
@@ -201,10 +210,15 @@ cdef OSStatus render_callback(
 Best practices for glitch-free real-time audio:
 
 1. **Use appropriate buffer sizes** (256-512 frames)
+
 2. **Minimize allocations** in render callback
+
 3. **Pre-compute** expensive operations
+
 4. **Use lock-free data structures** for communication
+
 5. **Avoid system calls** in callback
+
 6. **Test under load** with other apps running
 
 ## Benchmarks
@@ -275,42 +289,59 @@ Configuration: 44.1kHz, float32, stereo
 ### File I/O
 
 - Use 4096-8192 frame buffers for optimal throughput
+
 - Reuse buffers when processing multiple chunks
+
 - Use ExtendedAudioFile for format conversion
+
 - Close files promptly to release resources
 
 ### Real-Time Audio
 
 - Target 256-512 frame buffers for low latency
+
 - Implement render callbacks in Cython for best performance
+
 - Avoid memory allocations in audio thread
+
 - Pre-compute lookup tables and coefficients
 
 ### Memory Management
 
 - Always use context managers with OO API
+
 - Dispose objects explicitly when not using context managers
+
 - Pre-allocate buffers for repeated operations
+
 - Use NumPy views instead of copies when possible
 
 ### Parallel Processing
 
 - Use ProcessPoolExecutor for CPU-bound tasks
+
 - Divide work into independent chunks
+
 - Use 1-2x CPU cores for optimal scaling
+
 - Monitor memory usage with multiple processes
 
 ### API Selection
 
 - Start with OO API for prototyping
+
 - Switch to functional API for bottlenecks
+
 - Use Cython callbacks for real-time code
+
 - Profile before optimizing
 
 ## See Also
 
 - [Practical recipes](../cookbook/index.md)
+
 - [API reference](../api/index.md)
+
 - Apple's CoreAudio documentation
 
 !!! note

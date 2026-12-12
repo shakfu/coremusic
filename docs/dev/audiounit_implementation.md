@@ -6,10 +6,7 @@ Production-ready AudioUnit plugin hosting system for CoreMusic.
 
 CoreMusic now includes a **complete AudioUnit plugin hosting system** that enables Python applications to discover, load, and control AudioUnit plugins with both low-level C API access and high-level Pythonic wrappers.
 
-> **Historical.** This note predates the 0.2.3 package reorganisation. The host
-> described below is now `src/coremusic/audio/audiounit_host.py`, imported from
-> `coremusic.audio.audiounit_host`. Paths below are as they were when it was
-> written.
+> **Historical.** This note predates the 0.2.3 package reorganisation. The host described below is now `src/coremusic/audio/audiounit_host.py`, imported from `coremusic.audio.audiounit_host`. Paths below are as they were when it was written.
 
 ## What Was Built
 
@@ -61,8 +58,11 @@ with host.load_plugin("AUDelay") as delay:
 ### 3. Complete Class Hierarchy
 
 - **`AudioUnitHost`** - High-level host for discovery and management
+
 - **`AudioUnitPlugin`** - Individual plugin wrapper with full lifecycle
+
 - **`AudioUnitParameter`** - Parameter wrapper with metadata and control
+
 - **`AudioUnitPreset`** - Preset representation
 
 ## Features Implemented
@@ -70,62 +70,94 @@ with host.load_plugin("AUDelay") as delay:
 ### [x] Plugin Discovery
 
 - Find plugins by type (effect, instrument, generator, mixer, output)
+
 - Filter by manufacturer
+
 - Get comprehensive plugin information
+
 - Cache plugin lists for performance
 
 ### [x] Plugin Lifecycle Management
 
 - Instantiation and disposal
+
 - Initialization and uninitialization
+
 - Context manager support (automatic cleanup)
+
 - Proper error handling throughout
 
 ### [x] Parameter Control
 
 - Automatic parameter discovery
+
 - Get/set parameter values
+
 - Parameter metadata (name, range, unit, default)
+
 - Dictionary-style access (`plugin['param_name'] = value`)
+
 - Automatic value clamping to valid ranges
+
 - Support for all AudioUnit parameter units
 
 ### [x] Factory Presets
 
 - Enumerate available presets
+
 - Load presets by number
+
 - Preset metadata (number, name)
+
 - Seamless preset switching
 
 ### [x] Audio Processing
 
 - Process audio through plugins
+
 - Buffer management
+
 - Timestamp handling
+
 - Support for multiple sample rates and channel counts
 
 ### [x] MIDI Support (Instrument Plugins)
 
 - Send MIDI Note On/Off messages
+
 - MIDI Control Change (volume, pan, expression, etc.)
+
 - Program Change (instrument selection)
+
 - Pitch Bend
+
 - All 16 MIDI channels supported
+
 - Sample-accurate MIDI scheduling with offset frames
+
 - Convenience methods: `note_on()`, `note_off()`, `control_change()`, `program_change()`, `pitch_bend()`, `all_notes_off()`
+
 - Type checking (MIDI only for instrument plugins)
 
 ## Test Results
 
 - **662 total tests passing** (added 47 new AudioUnit hosting tests)
+
 - **190 AudioUnit plugins discovered** on test system
-  - 111 Effects
-  - 62 Instruments
-  - 7 Output units
-  - 6 Mixers
-  - 4 Generators
+    - 111 Effects
+
+    - 62 Instruments
+
+    - 7 Output units
+
+    - 6 Mixers
+
+    - 4 Generators
+
 - **100% test success rate** - zero regressions
+
 - **18 high-level API tests** (effects) - all passing
+
 - **19 MIDI tests** (instruments) - all passing
 
 ### Test Coverage
@@ -133,61 +165,85 @@ with host.load_plugin("AUDelay") as delay:
 #### Low-Level API Tests (`tests/test_audiounit_host.py`)
 
 - Plugin discovery by type and manufacturer
+
 - Component info retrieval
+
 - Parameter list enumeration
+
 - Parameter info and control
+
 - Factory preset enumeration
+
 - Preset loading
 
 #### High-Level API Tests (`tests/test_audiounit_host_highlevel.py`)
 
 - AudioUnitHost creation and discovery
+
 - AudioUnitPlugin lifecycle
+
 - Context manager support
+
 - Parameter object interface
+
 - Dictionary-style parameter access
+
 - Preset management
+
 - Multi-plugin workflows
 
 #### MIDI Tests (`tests/test_audiounit_midi.py`)
 
 - Instrument plugin discovery and loading
+
 - MIDI Note On/Off messages
+
 - Multiple simultaneous notes
+
 - Velocity and note range testing
+
 - Control Change messages (volume, pan, expression)
+
 - Program Change (instrument selection)
+
 - Pitch Bend messages
+
 - All Notes Off command
+
 - Multi-channel MIDI (16 channels)
+
 - Sample-accurate scheduling
+
 - Type checking (MIDI-only for instruments)
+
 - Error handling and validation
 
 ## Demo Applications
 
-> **Historical.** The three demo scripts below were removed in `fb50106`, and
-> the `tests/demos/` directory that held them has since been removed too. What
-> they showed now lives in `examples/cookbook/audiounit_hosting/` and
-> `examples/tutorials/effects_processing/` (both executed by the test suite),
-> in `demos/host_au_chain.py` and `demos/render_midi_to_wav.py`, and in the
-> `coremusic plugin` CLI commands.
+> **Historical.** The three demo scripts below were removed in `fb50106`, and the `tests/demos/` directory that held them has since been removed too. What they showed now lives in `examples/cookbook/audiounit_hosting/` and `examples/tutorials/effects_processing/` (both executed by the test suite), in `demos/host_au_chain.py` and `demos/render_midi_to_wav.py`, and in the `coremusic plugin` CLI commands.
 
 ### 1. Low-Level C API Demo (`audiounit_browser_demo.py`, removed)
 
 Interactive plugin browser demonstrating:
 
 - Plugin discovery across all categories
+
 - Detailed plugin information
+
 - Parameter inspection and control
+
 - Factory preset browsing
+
 - Real-time parameter manipulation
 
 **Features:**
 
 - Lists 190 plugins discovered on system
+
 - Interactive parameter control
+
 - Preset browsing
+
 - Plugin detail viewer
 
 ### 2. High-Level Pythonic API Demo (`audiounit_highlevel_demo.py`, removed)
@@ -195,16 +251,23 @@ Interactive plugin browser demonstrating:
 6 interactive demonstrations (effect plugins):
 
 1. **Plugin Discovery** - Browse plugins by category
+
 2. **Plugin Loading** - Context manager usage
+
 3. **Parameter Control** - Three ways to set parameters
+
 4. **Preset Management** - Browse and load presets
+
 5. **Multiple Plugins** - Simultaneous plugin instances
+
 6. **Complete Workflow** - End-to-end example
 
 **Features:**
 
 - Clean, intuitive API showcase
+
 - Complete workflow examples
+
 - Best practices demonstration
 
 ### 3. Instrument Plugin MIDI Demo (`audiounit_instrument_demo.py`, removed)
@@ -212,19 +275,29 @@ Interactive plugin browser demonstrating:
 8 interactive demonstrations (MIDI instruments):
 
 1. **Discover Instruments** - Browse 62 instrument plugins
+
 2. **Basic MIDI Control** - Note on/off, chords, scales
+
 3. **Instrument Selection** - General MIDI program changes
+
 4. **MIDI Controllers** - Volume/pan automation
+
 5. **Pitch Bend** - Smooth pitch modulation
+
 6. **Multi-Channel Performance** - 16-channel orchestration
+
 7. **Arpeggiator** - Rapid note sequences
+
 8. **Interactive Keyboard** - Real-time key mapping demo
 
 **Features:**
 
 - Complete MIDI functionality showcase
+
 - Multi-channel orchestration examples
+
 - Sample-accurate timing demonstrations
+
 - Integration with Apple DLSMusicDevice (General MIDI synth)
 
 ## API Comparison
@@ -272,37 +345,53 @@ with cm.AudioUnitPlugin.from_name("AUDelay") as plugin:
 ### 1. Proper Resource Management
 
 - **Automatic cleanup** with context managers
+
 - **No memory leaks** - all resources properly freed
+
 - **Proper error handling** throughout
+
 - **RAII pattern** via `__enter__` and `__exit__`
 
 ### 2. Pythonic Design
 
 - **Dictionary-style parameter access** - `plugin['param'] = value`
+
 - **Properties for metadata** - `plugin.name`, `plugin.manufacturer`
+
 - **Clean, intuitive naming** - follows Python conventions
+
 - **Context manager support** - automatic resource management
 
 ### 3. Complete Type Safety
 
 - **Structured classes** instead of raw IDs
+
 - **Type hints** throughout for IDE support
+
 - **Proper inheritance** hierarchy
+
 - **Clear interfaces** with docstrings
 
 ### 4. Production Ready
 
 - **Comprehensive error handling** - all failure modes covered
+
 - **Extensive test coverage** - 28 new tests, 643 total passing
+
 - **Real-world tested** with 190 different plugins
+
 - **Zero regressions** - all existing tests still pass
 
 ## What Makes This Special
 
 1. **First Complete Python AudioUnit Host** - Most Python audio libraries don't provide plugin hosting capabilities
+
 2. **Professional Quality** - API quality rivals commercial DAW plugins APIs
+
 3. **Zero Breaking Changes** - All 615 existing tests still pass, complete backward compatibility
+
 4. **Comprehensive Coverage** - Successfully tested with 190 plugins from various manufacturers
+
 5. **Dual API Design** - Both low-level (C-style) and high-level (Pythonic) access
 
 ## Usage Examples
@@ -575,16 +664,23 @@ typedef struct AUPreset {
 Added 26 parameter unit types:
 
 - Generic, Indexed, Boolean
+
 - Percent, Seconds, SampleFrames
+
 - Hertz, Cents, Decibels
+
 - Degrees, Phase, Rate
+
 - And 14 more...
 
 Added 12 parameter flags:
 
 - HasName, HasClump
+
 - DisplayLogarithmic, DisplaySquareRoot
+
 - IsReadable, IsWritable
+
 - And 6 more...
 
 ### Core Functions (`src/coremusic/capi.pyx`)
@@ -592,21 +688,33 @@ Added 12 parameter flags:
 Implemented 11 new functions:
 
 1. **`audio_unit_find_all_components`** - Discover plugins by type/manufacturer
+
 2. **`audio_unit_get_component_info`** - Get plugin metadata
+
 3. **`audio_unit_get_parameter_list`** - Enumerate parameters
+
 4. **`audio_unit_get_parameter_info`** - Get parameter metadata
+
 5. **`audio_unit_get_parameter`** - Get parameter value
+
 6. **`audio_unit_set_parameter`** - Set parameter value
+
 7. **`audio_unit_get_factory_presets`** - List factory presets
+
 8. **`audio_unit_set_current_preset`** - Load preset
+
 9. **`audio_unit_render`** - Process audio through plugin
 
 All functions include:
 
 - Comprehensive error handling
+
 - Proper memory management
+
 - Type conversions (C ↔ Python)
+
 - CFString handling
+
 - Buffer management
 
 ### High-Level Classes (`src/coremusic/audiounit_host.py`)
@@ -708,19 +816,25 @@ class AudioUnitPreset:
 ### Plugin Discovery
 
 - **Fast caching** - First discovery ~1 second, subsequent instant
+
 - **Efficient filtering** - Filter at C level, not Python
+
 - **Lazy loading** - Plugin info loaded on demand
 
 ### Parameter Access
 
 - **Direct C calls** - No Python overhead
+
 - **Cached metadata** - Info loaded once at initialization
+
 - **Value clamping** - Validated at Python level
 
 ### Audio Processing
 
 - **Near-native speed** - Cython compiled to C
+
 - **Zero-copy buffers** - Memory mapped where possible
+
 - **Proper alignment** - AudioBufferList properly aligned
 
 ## Best Practices
@@ -809,69 +923,78 @@ if len(effects) > 0:
 ### Current Limitations
 
 1. **Audio I/O Format** - Currently processes float32 interleaved audio
-   - Future: Support for more formats and non-interleaved
+    - Future: Support for more formats and non-interleaved
 
 2. **User Presets** - Can load factory presets but not save user presets
-   - Future: ClassInfo serialization for user preset save/load
+    - Future: ClassInfo serialization for user preset save/load
 
 3. **MIDI Support** - Instrument plugins can't receive MIDI yet
-   - Future: MIDI event scheduling and routing
+    - Future: MIDI event scheduling and routing
 
 4. **UI Integration** - No plugin UI display
-   - Future: Cocoa view integration for plugin UIs
+    - Future: Cocoa view integration for plugin UIs
 
 5. **Plugin Chains** - Manual chaining required
-   - Future: AudioUnitChain class for automatic routing
+    - Future: AudioUnitChain class for automatic routing
 
 ### Planned Enhancements
 
 #### Phase 6: Link Integration (Planned)
 
 - Tempo callback integration
+
 - Beat/bar position for tempo-synced plugins
+
 - Transport state synchronization
 
 #### Phase 7: User Presets (Planned)
 
 - ClassInfo serialization/deserialization
+
 - User preset file I/O (.aupreset format)
+
 - Preset import/export
 
 #### Phase 8: MIDI Integration (Planned)
 
 - MIDI event scheduling
+
 - Note on/off for instrument plugins
+
 - CC message routing
 
 #### Phase 9: Plugin UI (Planned)
 
 - Cocoa view instantiation
+
 - Window management
+
 - UI update synchronization
 
 #### Phase 10: Advanced Routing (Planned)
 
 - AudioUnitChain class
+
 - Automatic format conversion
+
 - Parallel processing
+
 - Wet/dry mixing
 
 ## Conclusion
 
 CoreMusic now provides **production-ready AudioUnit plugin hosting** that enables Python developers to:
 
-[x] Discover and enumerate AudioUnit plugins
-[x] Load and control plugins with clean API
-[x] Automate plugin parameters
-[x] Browse and load factory presets
-[x] Process audio through plugin chains
-[x] Build professional audio applications
+[x] Discover and enumerate AudioUnit plugins [x] Load and control plugins with clean API [x] Automate plugin parameters [x] Browse and load factory presets [x] Process audio through plugin chains [x] Build professional audio applications
 
 The implementation is:
 
 - **Complete** - All essential features working
+
 - **Tested** - 643 tests passing, 190 plugins verified
+
 - **Documented** - Comprehensive docs and demos
+
 - **Production-ready** - Used in real-world scenarios
 
 This positions CoreMusic as a **complete professional audio framework** for Python, with capabilities matching commercial DAW applications.

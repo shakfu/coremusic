@@ -1,8 +1,6 @@
 # Command Line Interface
 
-CoreMusic includes a comprehensive command-line interface for common audio and MIDI operations.
-The CLI provides quick access to audio playback, recording, analysis, format conversion, device management,
-plugin processing, and MIDI operations without writing Python code.
+CoreMusic includes a comprehensive command-line interface for common audio and MIDI operations. The CLI provides quick access to audio playback, recording, analysis, format conversion, device management, plugin processing, and MIDI operations without writing Python code.
 
 ## Installation and Usage
 
@@ -23,14 +21,11 @@ coremusic audio --help
 
 All commands support these global options:
 
-`--json`
-   Output results in JSON format (machine-readable)
+`--json` Output results in JSON format (machine-readable)
 
-`--version`
-   Show version number and exit
+`--version` Show version number and exit
 
-`--help`
-   Show help message and exit
+`--help` Show help message and exit
 
 ## Available Commands
 
@@ -75,27 +70,23 @@ coremusic audio metadata song.caf --set title="My Song" artist="Me"
 
 **Subcommands:**
 
-`info <file>`
-   Display comprehensive audio file information including format, sample rate,
-   channels, bit depth, duration, and file size.
+`info <file>` Display comprehensive audio file information including format, sample rate, channels, bit depth, duration, and file size.
 
-`play <file> [--loop]`
-   Play an audio file with optional looping. Shows progress bar during playback.
+`play <file> [--loop]` Play an audio file with optional looping. Shows progress bar during playback.
 
-`record -o <output> [-d <duration>] [--sample-rate RATE] [--channels N]`
-   Record audio from the default input device. Options:
+`record -o <output> [-d <duration>] [--sample-rate RATE] [--channels N]` Record audio from the default input device. Options:
 
-   - `-o, --output` - Output file path (required)
-   - `-d, --duration` - Recording duration in seconds
-   - `--sample-rate` - Sample rate (default: 44100)
-   - `--channels` - Number of channels (default: 2)
+- `-o, --output` - Output file path (required)
 
-`duration <file> [--format FORMAT]`
-   Get audio file duration. Format options: `seconds` (default), `mm:ss`, `samples`.
+- `-d, --duration` - Recording duration in seconds
 
-`metadata <file> [--set key=value ...]`
-   Show audio file metadata and tags. Use `--set` with `key=value` pairs to write
-   metadata (file must support writing, e.g. CAF or AIFF).
+- `--sample-rate` - Sample rate (default: 44100)
+
+- `--channels` - Number of channels (default: 2)
+
+`duration <file> [--format FORMAT]` Get audio file duration. Format options: `seconds` (default), `mm:ss`, `samples`.
+
+`metadata <file> [--set key=value ...]` Show audio file metadata and tags. Use `--set` with `key=value` pairs to write metadata (file must support writing, e.g. CAF or AIFF).
 
 ## Device Command
 
@@ -132,31 +123,23 @@ coremusic device monitor --interval 0.5
 
 **Subcommands:**
 
-`list`
-   List all available audio devices with name, manufacturer, and sample rate.
+`list` List all available audio devices with name, manufacturer, and sample rate.
 
-`default [--input] [--output]`
-   Show system default audio devices. Use flags to show only input or output.
+`default [--input] [--output]` Show system default audio devices. Use flags to show only input or output.
 
-`info <device>`
-   Show detailed information for a specific device (by name or UID).
+`info <device>` Show detailed information for a specific device (by name or UID).
 
-`volume <device> [level]`
-   Get or set device volume (0.0-1.0). Options:
+`volume <device> [level]` Get or set device volume (0.0-1.0). Options:
 
-   - `--scope` - Volume scope: `output` (default) or `input`
-   - `--channel` - Channel number (default: 0 for master)
+- `--scope` - Volume scope: `output` (default) or `input`
 
-`mute <device> [on|off]`
-   Get or set device mute state.
+- `--channel` - Channel number (default: 0 for master)
 
-`set-default <device> [--input|--output]`
-   Set the system default input or output device.
+`mute <device> [on|off]` Get or set device mute state.
 
-`monitor [--interval SEC]`
-   Monitor audio device state changes in real time. Reports device connect/disconnect,
-   sample rate changes, volume changes, mute state changes, and default device changes.
-   Default poll interval is 1 second. Press Ctrl+C to stop.
+`set-default <device> [--input|--output]` Set the system default input or output device.
+
+`monitor [--interval SEC]` Monitor audio device state changes in real time. Reports device connect/disconnect, sample rate changes, volume changes, mute state changes, and default device changes. Default poll interval is 1 second. Press Ctrl+C to stop.
 
 ## Plugin Command
 
@@ -210,42 +193,42 @@ coremusic plugin render "DLSMusicDevice" song.mid -o rendered.wav --preset 0
 **Plugin Types:**
 
 - `effect` - Audio effect processors (reverb, delay, EQ, etc.)
+
 - `instrument` - Virtual instruments (synths, samplers)
+
 - `generator` - Audio generators
+
 - `music_effect` - MIDI-enabled effects
+
 - `mixer` - Mixer units
+
 - `panner` - Panning units
+
 - `output` - Output units
+
 - `format_converter` - Format converters
 
 **Subcommands:**
 
-`list [--type TYPE] [--manufacturer NAME] [--name-only]`
-   List available AudioUnit plugins with optional filtering.
+`list [--type TYPE] [--manufacturer NAME] [--name-only]` List available AudioUnit plugins with optional filtering.
 
-   - `--type` - Filter by plugin type
-   - `--manufacturer` - Filter by manufacturer
-   - `--name-only` - Print only unique plugin names (one per line)
+- `--type` - Filter by plugin type
 
-`find <query> [--type TYPE]`
-   Search for plugins by name.
+- `--manufacturer` - Filter by manufacturer
 
-`info <name>`
-   Show detailed information about a specific plugin.
+- `--name-only` - Print only unique plugin names (one per line)
 
-`params <name>`
-   Display all parameters for a plugin with their ranges and units.
+`find <query> [--type TYPE]` Search for plugins by name.
 
-`preset list <name>`
-   List factory presets for a plugin.
+`info <name>` Show detailed information about a specific plugin.
 
-`process <name> <input> -o <output> [--preset NAME|NUMBER]`
-   Apply an effect plugin to an audio file.
+`params <name>` Display all parameters for a plugin with their ranges and units.
 
-`chain <input> -p SPEC [...] -o <output> [--preset PRESET [...]] [--config FILE]`
-   Process audio through multiple effect plugins sequentially. Plugin specs can
-   include inline parameters: `-p "AUDelay:Delay Time=0.5:Wet Dry Mix=50"`.
-   Alternatively, define the chain in a JSON or YAML config file:
+`preset list <name>` List factory presets for a plugin.
+
+`process <name> <input> -o <output> [--preset NAME|NUMBER]` Apply an effect plugin to an audio file.
+
+`chain <input> -p SPEC [...] -o <output> [--preset PRESET [...]] [--config FILE]` Process audio through multiple effect plugins sequentially. Plugin specs can include inline parameters: `-p "AUDelay:Delay Time=0.5:Wet Dry Mix=50"`. Alternatively, define the chain in a JSON or YAML config file:
 
    ```yaml
    chain:
@@ -259,8 +242,7 @@ coremusic plugin render "DLSMusicDevice" song.mid -o rendered.wav --preset 0
          Dry Wet Mix: 80
    ```
 
-`render <name> <midi> -o <output> [--preset NAME|NUMBER] [--sample-rate RATE] [--duration SEC]`
-   Render a MIDI file through an instrument plugin to audio.
+`render <name> <midi> -o <output> [--preset NAME|NUMBER] [--sample-rate RATE] [--duration SEC]` Render a MIDI file through an instrument plugin to audio.
 
 ## Analyze Command
 
@@ -302,35 +284,25 @@ coremusic analyze mfcc song.wav --coefficients 13
 
 **Subcommands:**
 
-`levels <file>`
-   Show both peak and RMS levels in dB.
+`levels <file>` Show both peak and RMS levels in dB.
 
-`peak <file> [--db]`
-   Calculate peak amplitude. Use `--db` for decibel output.
+`peak <file> [--db]` Calculate peak amplitude. Use `--db` for decibel output.
 
-`rms <file> [--db]`
-   Calculate RMS (average) level.
+`rms <file> [--db]` Calculate RMS (average) level.
 
-`silence <file> [--threshold DB] [--min-duration SEC]`
-   Detect silence regions. Default threshold: -40 dB, minimum duration: 0.5s.
+`silence <file> [--threshold DB] [--min-duration SEC]` Detect silence regions. Default threshold: -40 dB, minimum duration: 0.5s.
 
-`tempo <file>`
-   Detect tempo in BPM (requires scipy).
+`tempo <file>` Detect tempo in BPM (requires scipy).
 
-`spectrum <file> [--time SEC] [--peaks N]`
-   Analyze frequency spectrum at a specific time position.
+`spectrum <file> [--time SEC] [--peaks N]` Analyze frequency spectrum at a specific time position.
 
-`key <file>`
-   Detect the musical key of the audio.
+`key <file>` Detect the musical key of the audio.
 
-`loudness <file>`
-   LUFS loudness measurement with integrated LUFS, loudness range, peak, and RMS.
+`loudness <file>` LUFS loudness measurement with integrated LUFS, loudness range, peak, and RMS.
 
-`onsets <file> [--threshold FLOAT] [--min-gap SEC]`
-   Onset detection using spectral flux.
+`onsets <file> [--threshold FLOAT] [--min-gap SEC]` Onset detection using spectral flux.
 
-`mfcc <file> [--coefficients N] [--time SEC]`
-   Extract Mel-frequency cepstral coefficients for audio fingerprinting.
+`mfcc <file> [--coefficients N] [--time SEC]` Extract Mel-frequency cepstral coefficients for audio fingerprinting.
 
 ## Convert Command
 
@@ -367,34 +339,40 @@ coremusic convert trim input.wav output.wav --start 5 --duration 10
 **Supported Formats:**
 
 - `wav` - Uncompressed PCM
+
 - `aif` / `aiff` - Audio Interchange File Format
+
 - `caf` - Core Audio Format
+
 - `aac` / `m4a` - AAC (lossy compression)
+
 - `alac` - Apple Lossless
+
 - `flac` - Free Lossless Audio Codec
+
 - `mp3` - MPEG Layer 3
 
 **Quality Levels:**
 
 - `min` - Minimum quality (smallest file)
+
 - `low` - Low quality
+
 - `medium` - Medium quality
+
 - `high` - High quality (default)
+
 - `max` - Maximum quality (largest file)
 
 **Subcommands:**
 
-`file <input> <output> [options]`
-   Convert a single audio file.
+`file <input> <output> [options]` Convert a single audio file.
 
-`batch <input_dir> <output_dir> [--format FORMAT]`
-   Batch convert all audio files in a directory.
+`batch <input_dir> <output_dir> [--format FORMAT]` Batch convert all audio files in a directory.
 
-`normalize <input> <output> [--target DB] [--mode peak|rms]`
-   Normalize audio to target peak or RMS level.
+`normalize <input> <output> [--target DB] [--mode peak|rms]` Normalize audio to target peak or RMS level.
 
-`trim <input> <output> [--start SEC] [--end SEC] [--duration SEC]`
-   Extract a portion of an audio file.
+`trim <input> <output> [--start SEC] [--end SEC] [--duration SEC]` Extract a portion of an audio file.
 
 ## MIDI Command
 
@@ -435,32 +413,21 @@ coremusic midi quantize input.mid -o output.mid --grid 1/8 --strength 0.8
 
 **Subcommands:**
 
-`list [--verbose]`
-   List all MIDI devices, sources, and destinations.
+`list [--verbose]` List all MIDI devices, sources, and destinations.
 
-`info <path>`
-   Show MIDI file information (tracks, events, duration, tempo).
+`info <path>` Show MIDI file information (tracks, events, duration, tempo).
 
-`monitor [--device INDEX]`
-   Monitor MIDI input with human-readable formatting. Displays note names (C4, F#3),
-   CC names (Sustain Pedal, Modulation), centered pitch bend values, and 1-indexed
-   channels. Press Ctrl+C to stop.
+`monitor [--device INDEX]` Monitor MIDI input with human-readable formatting. Displays note names (C4, F#3), CC names (Sustain Pedal, Modulation), centered pitch bend values, and 1-indexed channels. Press Ctrl+C to stop.
 
-`receive [--device INDEX] [-o FILE] [--plugin NAME] [--quiet] [--duration SEC] [--tempo BPM]`
-   Receive MIDI input. Modes: display (default), save to MIDI file (`-o file.mid`),
-   or route to AudioUnit plugin (`--plugin`).
+`receive [--device INDEX] [-o FILE] [--plugin NAME] [--quiet] [--duration SEC] [--tempo BPM]` Receive MIDI input. Modes: display (default), save to MIDI file (`-o file.mid`), or route to AudioUnit plugin (`--plugin`).
 
-`send [DEST] [--note N] [--cc NUM VAL] [--program N] [--test] [--channel CH] [--velocity VEL]`
-   Send MIDI messages to an output destination.
+`send [DEST] [--note N] [--cc NUM VAL] [--program N] [--test] [--channel CH] [--velocity VEL]` Send MIDI messages to an output destination.
 
-`panic [DEST]`
-   Send all-notes-off (CC 123) and all-sound-off (CC 120) on all 16 channels.
+`panic [DEST]` Send all-notes-off (CC 123) and all-sound-off (CC 120) on all 16 channels.
 
-`play <path> [--device INDEX]`
-   Play MIDI file through an output device.
+`play <path> [--device INDEX]` Play MIDI file through an output device.
 
-`quantize <input> -o <output> [--grid GRID] [--strength FLOAT]`
-   Quantize MIDI note timing to grid. Grid options: `1/4`, `1/8`, `1/16`, `1/32`.
+`quantize <input> -o <output> [--grid GRID] [--strength FLOAT]` Quantize MIDI note timing to grid. Grid options: `1/4`, `1/8`, `1/16`, `1/32`.
 
 ## Sequence Command
 
@@ -485,17 +452,15 @@ coremusic sequence play song.mid --device 1
 
 **Subcommands:**
 
-`info <file>`
-   Display MIDI file information (format, tracks, duration, events).
+`info <file>` Display MIDI file information (format, tracks, duration, events).
 
-`tracks <file>`
-   List all tracks with event counts and note ranges.
+`tracks <file>` List all tracks with event counts and note ranges.
 
-`play <file> [options]`
-   Play MIDI file through an output device. Options:
+`play <file> [options]` Play MIDI file through an output device. Options:
 
-   - `--device`, `-d` - MIDI output device index (default: 0)
-   - `--tempo`, `-t` - Override tempo in BPM
+- `--device`, `-d` - MIDI output device index (default: 0)
+
+- `--tempo`, `-t` - Override tempo in BPM
 
 ## Doctor Command
 
@@ -509,14 +474,11 @@ coremusic doctor
 coremusic --json doctor
 ```
 
-Reports the coremusic and Python versions, the platform, which optional
-dependencies (numpy, scipy, matplotlib) are installed, and whether the audio,
-plugin, and MIDI subsystems are accessible.
+Reports the coremusic and Python versions, the platform, which optional dependencies (numpy, scipy, matplotlib) are installed, and whether the audio, plugin, and MIDI subsystems are accessible.
 
 ## Completion Command
 
-Generate shell completion scripts. Command and subcommand names are read from
-the CLI parser, so the scripts stay in sync with the installed version.
+Generate shell completion scripts. Command and subcommand names are read from the CLI parser, so the scripts stay in sync with the installed version.
 
 ```bash
 # Bash: add to ~/.bashrc
@@ -537,8 +499,7 @@ coremusic completion zsh > ~/.zfunc/_coremusic
 coremusic completion fish > ~/.config/fish/completions/coremusic.fish
 ```
 
-`shell`
-   Shell type: `bash`, `zsh`, or `fish`.
+`shell` Shell type: `bash`, `zsh`, or `fish`.
 
 ## JSON Output
 
@@ -560,8 +521,7 @@ coremusic --json plugin list | jq '.[] | select(.type == "Effect")'
 
 ## Environment Variables
 
-`DEBUG`
-   Set to `1` to enable debug logging:
+`DEBUG` Set to `1` to enable debug logging:
 
    ```bash
    DEBUG=1 coremusic analyze tempo song.wav
@@ -623,5 +583,7 @@ coremusic --json plugin params "AUGraphicEQ" > eq_params.json
 ## See Also
 
 - [Installation and setup](../getting_started.md)
+
 - [Python API reference](../api/index.md)
+
 - [Code recipes for common tasks](../cookbook/index.md)
