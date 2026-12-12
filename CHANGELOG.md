@@ -22,6 +22,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+### Changed
+
+- `audio_file_read_packets()` and `audio_file_read_packets_into()` call `AudioFileReadPacketData` instead of `AudioFileReadPackets`, deprecated since macOS 10.10. Both callers already pass the buffer size in `ioNumBytes`, which the replacement requires.
+
+- `make release` requests `+gil` interpreters. A bare `--python 3.14` resolved to the free-threaded build, so 3.14 and 3.15 shipped only `t` wheels, which standard interpreters cannot install. Free-threaded wheels are deferred until the extensions declare free-threading support (see `TODO.md`).
+
+- The extensions build without compiler warnings. Two sign-compare warnings and a dropped `const` on `CFDataGetBytePtr` are fixed in source. `-Wno-missing-field-initializers` is added because Cython 3.3.2 leaves the CPython 3.15 field `PyTypeObject._tp_iteritem` unset in generated code; the flag can go once Cython initializes it.
+
 ## [0.2.11]
 
 ### Fixed

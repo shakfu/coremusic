@@ -727,7 +727,7 @@ def audio_file_read_packets(long audio_file_id, long start_packet, int num_packe
 
     try:
         num_bytes = buffer_size
-        status = at.AudioFileReadPackets(
+        status = at.AudioFileReadPacketData(
             audio_file,
             False,  # don't use cache
             &num_bytes,
@@ -738,7 +738,7 @@ def audio_file_read_packets(long audio_file_id, long start_packet, int num_packe
         )
 
         if status != 0:
-            raise RuntimeError(format_osstatus_error(status, "AudioFileReadPackets"))
+            raise RuntimeError(format_osstatus_error(status, "AudioFileReadPacketData"))
 
         return buffer[:num_bytes], packet_count
 
@@ -808,7 +808,7 @@ def audio_file_read_packets_into(long audio_file_id, long start_packet, int num_
         )
 
     # Read directly into the provided buffer
-    status = at.AudioFileReadPackets(
+    status = at.AudioFileReadPacketData(
         audio_file,
         False,  # don't use cache
         &num_bytes,
@@ -819,7 +819,7 @@ def audio_file_read_packets_into(long audio_file_id, long start_packet, int num_
     )
 
     if status != 0:
-        raise RuntimeError(format_osstatus_error(status, "AudioFileReadPackets"))
+        raise RuntimeError(format_osstatus_error(status, "AudioFileReadPacketData"))
 
     return num_bytes, packet_count
 
@@ -8249,7 +8249,7 @@ def midi_device_list_get_device(long dev_list, int index):
     """
     cdef cm.ItemCount num_devices = cm.MIDIDeviceListGetNumberOfDevices(<cm.MIDIDeviceListRef>dev_list)
 
-    if index < 0 or index >= num_devices:
+    if index < 0 or <cm.ItemCount>index >= num_devices:
         raise IndexError(f"Device index {index} out of bounds (0-{num_devices-1})")
 
     cdef cm.MIDIDeviceRef device = cm.MIDIDeviceListGetDevice(
@@ -8602,7 +8602,7 @@ def midi_thru_connection_get_params(long connection):
         data_length = ca.CFDataGetLength(cf_params)
         data_ptr = <cf.UInt8*>ca.CFDataGetBytePtr(cf_params)
 
-        if data_length < sizeof(cm.MIDIThruConnectionParams):
+        if data_length < <cf.CFIndex>sizeof(cm.MIDIThruConnectionParams):
             raise RuntimeError("Invalid connection parameters data")
 
         params = <cm.MIDIThruConnectionParams*>data_ptr

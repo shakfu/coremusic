@@ -88,7 +88,7 @@ cdef extern from "CoreFoundation/CoreFoundation.h":
     # CFData functions
     cdef CFDataRef CFDataCreate(CFAllocatorRef allocator, const UInt8* bytes, CFIndex length)
     cdef CFIndex CFDataGetLength(CFDataRef theData)
-    cdef UInt8* CFDataGetBytePtr(CFDataRef theData)
+    cdef const UInt8* CFDataGetBytePtr(CFDataRef theData)
 
     # CFArray functions
     ctypedef struct __CFArray

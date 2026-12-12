@@ -43,9 +43,12 @@ add_custom_command(
     COMMENT "Cythonizing capi.pyx"
 )
 
+# Cython 3.3.2 leaves PyTypeObject._tp_iteritem (new in CPython 3.15) unset.
+set(CYTHON_WARNING_SUPPRESSIONS -Wno-missing-field-initializers)
+
 python_add_library(capi MODULE ${CMAKE_CURRENT_BINARY_DIR}/capi.c WITH_SOABI)
 target_compile_definitions(capi PRIVATE LINK_PLATFORM_MACOSX=1)
-target_compile_options(capi PRIVATE -Wall -Wextra)
+target_compile_options(capi PRIVATE -Wall -Wextra ${CYTHON_WARNING_SUPPRESSIONS})
 target_link_libraries(capi PRIVATE
     ${CORESERVICES_FRAMEWORK}
     ${COREFOUNDATION_FRAMEWORK}
@@ -74,7 +77,7 @@ add_custom_command(
 python_add_library(link MODULE ${CMAKE_CURRENT_BINARY_DIR}/link.cpp WITH_SOABI)
 target_include_directories(link PRIVATE ${LINK_INCLUDE_DIRS})
 target_compile_definitions(link PRIVATE LINK_PLATFORM_MACOSX=1)
-target_compile_options(link PRIVATE -Wall -Wextra -std=c++11)
+target_compile_options(link PRIVATE -Wall -Wextra -std=c++11 ${CYTHON_WARNING_SUPPRESSIONS})
 target_link_libraries(link PRIVATE
     ${CORESERVICES_FRAMEWORK}
     ${COREFOUNDATION_FRAMEWORK}

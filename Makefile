@@ -153,11 +153,12 @@ docs-linkcheck:
 release:
 	@rm -rf dist
 	@uv build --sdist
-	@uv build --wheel --python 3.10
-	@uv build --wheel --python 3.11
-	@uv build --wheel --python 3.12
-	@uv build --wheel --python 3.13
-	@uv build --wheel --python 3.14
+	@uv build --wheel --python 3.10+gil
+	@uv build --wheel --python 3.11+gil
+	@uv build --wheel --python 3.12+gil
+	@uv build --wheel --python 3.13+gil
+	@uv build --wheel --python 3.14+gil
+	@uv build --wheel --python 3.15+gil
 
 # Clean build artifacts
 clean:

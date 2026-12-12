@@ -543,7 +543,7 @@ class AudioFile(capi.CoreAudioObject):
                     raise AudioFileError("Cannot determine packet count")
 
             # Read the raw audio data. A file with no frames is valid, but
-            # AudioFileReadPackets rejects a zero packet count.
+            # AudioFileReadPacketData rejects a zero packet count.
             if packet_count <= 0:
                 data_bytes = b""
             else:

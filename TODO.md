@@ -20,6 +20,11 @@
 
 - [ ] Wheel caching in CI to speed up builds
 
+- [ ] Free-threaded (`3.14t`, `3.15t`) wheels for the next minor version. The extensions do not set Cython's `freethreading_compatible` directive, so importing them on a free-threaded interpreter re-enables the GIL. Until that is fixed, `make release` builds GIL wheels only. Steps:
+  - Audit state that relies on the GIL: module-level registries in `capi.pyx`, the `AudioRecorder` callback (runs with the GIL held), and `link.pyx` callbacks.
+  - Set `freethreading_compatible=True` and add `3.14t`/`3.15t` to `make release` and CI.
+  - Done when `import coremusic` leaves `sys._is_gil_enabled()` False, and `make test` passes under `3.14t` and under TSan.
+
 ### Repository Layout
 
 - [ ] Consolidate `examples/`, `demos/`, and `extras/` under a single root directory. Three top-level directories of runnable-but-not-library code is a lot of root clutter, and the similar names invite the question of which is which. Keep them as distinct subdirectories of the new root rather than merging their contents: they hold different kinds of thing and are exercised by different harnesses (doc snippets pulled into pages by `--8<--` and run by `tests/test_examples.py`; complete programs run by `make demos` and smoke-checked by `tests/test_demos.py`; uninstalled utilities and experimental modules covered by `tests/test_extras.py` and the four `test_daw`/`test_music_*` modules). See the "Where new code goes" table in `CONTRIBUTING.md`.
