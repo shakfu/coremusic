@@ -272,5 +272,51 @@ class TestPerformance:
         assert normalized.shape == audio.shape
 
 
+# These run with boundscheck off; each once indexed every buffer by the first
+# buffer's shape (OOB read/write under ASAN) and dereferenced NULL on None.
+def _f32(*shape):
+    return np.zeros(shape, dtype=np.float32)
+
+
+def _i16(*shape):
+    return np.zeros(shape, dtype=np.int16)
+
+
+@pytest.mark.parametrize(
+    "func, args",
+    [
+        ("mix_audio_float32", (_f32(64, 2), _f32(64, 2), _f32(16, 2))),
+        ("mix_audio_float32", (_f32(64, 2), _f32(16, 2), _f32(64, 2))),
+        ("mix_audio_float32", (_f32(64, 2), _f32(64, 1), _f32(64, 2))),
+        ("convert_float32_to_int16", (_f32(64, 2), _i16(16, 2))),
+        ("convert_float32_to_int16", (_f32(64, 2), _i16(64, 1))),
+        ("convert_int16_to_float32", (_i16(64, 2), _f32(16, 2))),
+        ("stereo_to_mono_float32", (_f32(64, 2), _f32(16))),
+        ("stereo_to_mono_float32", (_f32(64, 1), _f32(64))),
+        ("mono_to_stereo_float32", (_f32(64), _f32(16, 2))),
+        ("mono_to_stereo_float32", (_f32(64), _f32(64, 1))),
+    ],
+)
+def test_two_buffer_ops_reject_shape_mismatch(func, args):
+    with pytest.raises(ValueError):
+        getattr(cython_ops, func)(*args)
+
+
+@pytest.mark.parametrize(
+    "func, args",
+    [
+        ("mix_audio_float32", (_f32(64, 2), _f32(64, 2), None)),
+        ("mix_audio_float32", (None, _f32(64, 2), _f32(64, 2))),
+        ("convert_float32_to_int16", (_f32(64, 2), None)),
+        ("convert_int16_to_float32", (None, _f32(64, 2))),
+        ("stereo_to_mono_float32", (_f32(64, 2), None)),
+        ("mono_to_stereo_float32", (_f32(64), None)),
+    ],
+)
+def test_two_buffer_ops_reject_none(func, args):
+    with pytest.raises(TypeError):
+        getattr(cython_ops, func)(*args)
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

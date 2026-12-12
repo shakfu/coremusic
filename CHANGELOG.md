@@ -22,6 +22,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+### Fixed
+
+- **`audio_converter_fill_complex_buffer()` read past its input** - the input callback served `input_packet_count` packets without checking them against the input's length, so an overstated count read adjacent heap memory into the converted audio. Both variants now raise `ValueError` when the count does not fit or `bytes_per_packet` is not positive; clamping was rejected because it would return truncated audio for a caller bug. The callback also stopped copying into the converter's buffer, whose capacity it is not told, and points the converter at the caller's data instead.
+
+- **The two-buffer array helpers indexed past shorter buffers** - `mix_audio_float32`, `convert_float32_to_int16`, `convert_int16_to_float32`, `stereo_to_mono_float32` and `mono_to_stereo_float32` run without bounds checks and took the frame count from one argument, so a shorter second buffer was read or written out of bounds, and `None` dereferenced NULL. Shapes must now match exactly (`ValueError`), and `None` raises `TypeError`.
+
+- **`audio_unit_render_instrument()` and `audio_unit_render_effect()` freed garbage on allocation failure** - the buffer list came from `malloc`, so when one channel's allocation failed, cleanup freed the never-assigned pointers of the remaining channels instead of raising `MemoryError`.
+
+- **`AudioPlayer` raced its render callback** - `load_file()` freed the playing buffer while the output unit could still read it; it now stops the unit first, so playback must be restarted with `start()` after a reload. The callback wrote back the position it read at entry and cleared the play flag separately at end of track, so a `reset_playback()`, or a `start()` at the moment a track ended, could be undone. Position and play flag now share one 64-bit word that the callback commits with a single compare-and-swap, so any Python write made during a callback stands; separate atomics for the two fields could not order a start against the end-of-track clear. `AudioRecorder` uses the same state word; its callback runs on the thread pumping `run_loop()`, so it could race only when that run loop is driven with the GIL released, as an AppKit main loop does. The input stream's `last_status` is read and written atomically.
+
+- **A repeat `AudioRecorder.setup_input()` leaked the previous queue and buffer** - the old queue kept running with a pointer to the recorder's state, so after the next `start()` it wrote into the new buffer alongside the new queue. The old queue is now stopped and disposed, and its buffer freed, before the new ones are created.
+
 ## [0.2.10]
 
 ### Fixed

@@ -1,7 +1,7 @@
 cimport cython
 from libc.math cimport fabs, log10, sqrt
 from libc.stdint cimport uintptr_t
-from libc.stdlib cimport free, malloc
+from libc.stdlib cimport calloc, free, malloc
 from libc.string cimport memcpy, memset
 
 from . cimport audiotoolbox as at
@@ -1223,6 +1223,19 @@ cdef struct AudioConverterCallbackData:
     at.AudioStreamBasicDescription source_format  # Input format
 
 
+cdef int _check_converter_input(Py_ssize_t data_len, long packet_count,
+                                long packet_size) except -1:
+    """Raise ValueError unless packet_count packets of packet_size fit in data_len bytes."""
+    if packet_size <= 0:
+        raise ValueError(f"bytes_per_packet must be positive, got {packet_size}")
+    if packet_count < 0 or packet_count > data_len // packet_size:
+        raise ValueError(
+            f"input_packet_count {packet_count} x bytes_per_packet {packet_size} "
+            f"exceeds input size {data_len} bytes"
+        )
+    return 0
+
+
 cdef at.OSStatus audio_converter_input_callback(
     at.AudioConverterRef converter,
     cf.UInt32* num_packets,
@@ -1244,8 +1257,6 @@ cdef at.OSStatus audio_converter_input_callback(
     cdef cf.UInt32 available_packets
     cdef cf.UInt32 packets_to_provide
     cdef cf.UInt32 bytes_to_copy
-    cdef char* source_ptr
-    cdef char* dest_ptr
     cdef cf.UInt32 offset
 
     if user_data == NULL:
@@ -1266,13 +1277,10 @@ cdef at.OSStatus audio_converter_input_callback(
     # Calculate offset into input buffer
     offset = data.packets_read * data.packet_size
 
-    # Get pointer to input data
-    source_ptr = data.input_buffer + offset
-
-    # Fill AudioBufferList
+    # Point the converter at our data rather than copying into its buffer,
+    # whose capacity the callback is not told.
     if buffer_list.mNumberBuffers > 0:
-        dest_ptr = <char*>buffer_list.mBuffers[0].mData
-        memcpy(dest_ptr, source_ptr, bytes_to_copy)
+        buffer_list.mBuffers[0].mData = data.input_buffer + offset
         buffer_list.mBuffers[0].mDataByteSize = bytes_to_copy
         buffer_list.mBuffers[0].mNumberChannels = data.source_format.mChannelsPerFrame
 
@@ -1285,7 +1293,7 @@ cdef at.OSStatus audio_converter_input_callback(
 
 def audio_converter_fill_complex_buffer(
     long converter_id,
-    bytes input_data,
+    bytes input_data not None,
     int input_packet_count,
     int output_packet_count,
     dict source_format_dict
@@ -1321,6 +1329,8 @@ def audio_converter_fill_complex_buffer(
     cdef cf.UInt32 output_buffer_size
     cdef bytes result
     cdef char* input_ptr
+
+    _check_converter_input(len(input_data), input_packet_count, source_format_dict['bytes_per_packet'])
 
     # Get pointer to input data (Python bytes object)
     input_ptr = <char*><bytes>input_data
@@ -1431,6 +1441,8 @@ def audio_converter_fill_complex_buffer_into(
     cdef cf.UInt32 output_data_packet_size = output_packet_count
     cdef cf.OSStatus status
     cdef cf.UInt32 actual_bytes
+
+    _check_converter_input(input_data.shape[0], input_packet_count, source_format_dict['bytes_per_packet'])
 
     # Initialize callback data pointing directly to input memoryview
     callback_data.input_buffer = <char*>&input_data[0]
@@ -2772,8 +2784,9 @@ def audio_unit_render_instrument(long audio_unit_id, num_frames, double sample_t
         return b""
 
     # AudioBufferList with one buffer per channel (non-interleaved).
-    buffer_list = <ca.AudioBufferList*>malloc(
-        sizeof(ca.AudioBufferList) + (nch - 1) * sizeof(ca.AudioBuffer)
+    # calloc: the cleanup loop frees every mData, including ones never assigned.
+    buffer_list = <ca.AudioBufferList*>calloc(
+        1, sizeof(ca.AudioBufferList) + (nch - 1) * sizeof(ca.AudioBuffer)
     )
     if buffer_list == NULL:
         raise MemoryError("Could not allocate AudioBufferList")
@@ -2943,8 +2956,9 @@ def audio_unit_render_effect(long audio_unit_id, input_data, num_frames,
         nbuf = out_ch
     else:
         nbuf = 1
-    out_list = <ca.AudioBufferList*>malloc(
-        sizeof(ca.AudioBufferList) + (nbuf - 1) * sizeof(ca.AudioBuffer))
+    # calloc: the cleanup loop frees every mData, including ones never assigned.
+    out_list = <ca.AudioBufferList*>calloc(
+        1, sizeof(ca.AudioBufferList) + (nbuf - 1) * sizeof(ca.AudioBuffer))
     if out_list == NULL:
         raise MemoryError("Could not allocate output buffer list")
 
@@ -3175,12 +3189,43 @@ DEF BITS_PER_CHANNEL = 32  # Float32
 # For now, AudioPlayer stores Link session reference but timing integration
 # happens at the Python layer before/after audio operations
 
-# Audio player state structure
+# Atomics for fields shared between Python and the CoreAudio IO thread.
+cdef extern from *:
+    """
+    #include <stdint.h>
+    /* Player/recorder state word: bits 0-31 frame position, bit 32 active flag. */
+    #define STATE_ACTIVE ((uint64_t)1 << 32)
+    #define STATE_FRAME_MASK ((uint64_t)0xFFFFFFFFu)
+    static inline uint64_t _at_load_u64(uint64_t *p){ return __atomic_load_n(p, __ATOMIC_ACQUIRE); }
+    static inline void _at_store_u64(uint64_t *p, uint64_t v){ __atomic_store_n(p, v, __ATOMIC_RELEASE); }
+    static inline uint64_t _at_and_u64(uint64_t *p, uint64_t v){ return __atomic_fetch_and(p, v, __ATOMIC_ACQ_REL); }
+    /* On failure *expected receives the current value. */
+    static inline int _at_cas_u64(uint64_t *p, uint64_t *expected, uint64_t desired){
+        return __atomic_compare_exchange_n(p, expected, desired, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE); }
+    static inline unsigned char _at_load_u8(unsigned char *p){ return __atomic_load_n(p, __ATOMIC_ACQUIRE); }
+    static inline void _at_store_u8(unsigned char *p, unsigned char v){ __atomic_store_n(p, v, __ATOMIC_RELEASE); }
+    static inline int32_t _at_load_i32(int32_t *p){ return __atomic_load_n(p, __ATOMIC_ACQUIRE); }
+    static inline void _at_store_i32(int32_t *p, int32_t v){ __atomic_store_n(p, v, __ATOMIC_RELEASE); }
+    """
+    const cf.UInt64 STATE_ACTIVE
+    const cf.UInt64 STATE_FRAME_MASK
+    cf.UInt64 _at_load_u64(cf.UInt64 *p) nogil
+    void _at_store_u64(cf.UInt64 *p, cf.UInt64 v) nogil
+    cf.UInt64 _at_and_u64(cf.UInt64 *p, cf.UInt64 v) nogil
+    bint _at_cas_u64(cf.UInt64 *p, cf.UInt64 *expected, cf.UInt64 desired) nogil
+    cf.Boolean _at_load_u8(cf.Boolean *p) nogil
+    void _at_store_u8(cf.Boolean *p, cf.Boolean v) nogil
+    cf.OSStatus _at_load_i32(cf.OSStatus *p) nogil
+    void _at_store_i32(cf.OSStatus *p, cf.OSStatus v) nogil
+
+
+# Audio player state structure. buffer_list and total_frames change only while
+# the output unit is stopped. Position and play flag share one atomic word, so
+# the callback commits both with one CAS and any Python write in between wins.
 cdef struct AudioPlayerData:
     ca.AudioBufferList* buffer_list
     cf.UInt32 total_frames
-    cf.UInt32 current_frame
-    cf.Boolean playing
+    cf.UInt64 state
     cf.Boolean loop
 
 # Render callback function
@@ -3204,6 +3249,8 @@ cdef cf.OSStatus audio_player_render_callback(
     """
     cdef AudioPlayerData* player_data
     cdef cf.UInt32 current_frame
+    cdef cf.UInt64 start_state
+    cdef bint ended = False
     cdef cf.UInt32 max_frames
     cdef cf.Float32* output_data
     cdef cf.Float32* input_data
@@ -3223,10 +3270,11 @@ cdef cf.OSStatus audio_player_render_callback(
         memset(io_data.mBuffers[buffer_idx].mData, 0, io_data.mBuffers[buffer_idx].mDataByteSize)
 
     # Check if we have data and are playing
-    if not player_data.playing or player_data.buffer_list == NULL or player_data.total_frames == 0:
+    start_state = _at_load_u64(&player_data.state)
+    if not (start_state & STATE_ACTIVE) or player_data.buffer_list == NULL or player_data.total_frames == 0:
         return 0  # Return silence
 
-    current_frame = player_data.current_frame
+    current_frame = <cf.UInt32>(start_state & STATE_FRAME_MASK)
     max_frames = player_data.total_frames
 
     output_data = <cf.Float32*>io_data.mBuffers[0].mData
@@ -3238,10 +3286,10 @@ cdef cf.OSStatus audio_player_render_callback(
     while output_offset < num_frames:
         # Handle end of audio
         if current_frame >= max_frames:
-            if player_data.loop:
+            if _at_load_u8(&player_data.loop):
                 current_frame = 0  # Loop back to start
             else:
-                player_data.playing = False
+                ended = True
                 break  # Stop playing, remaining buffer already zeroed
 
         # Calculate how many contiguous frames we can copy
@@ -3263,7 +3311,9 @@ cdef cf.OSStatus audio_player_render_callback(
         current_frame += frames_to_copy
         output_offset += frames_to_copy
 
-    player_data.current_frame = current_frame
+    # A failed CAS means Python changed the state mid-callback; its value stands.
+    _at_cas_u64(&player_data.state, &start_state,
+                <cf.UInt64>current_frame | (<cf.UInt64>0 if ended else STATE_ACTIVE))
 
     return 0  # noErr
 
@@ -3409,6 +3459,12 @@ cdef class AudioPlayer:
 
                 read_frames += frames_to_read
 
+            # The render callback reads buffer_list; stop it before freeing.
+            if self.initialized:
+                status = at.AudioOutputUnitStop(self.output_unit)
+                if status != 0:
+                    raise RuntimeError(f"Could not stop AudioUnit before reload: {status}")
+
             # Clean up old buffer if exists
             if self.player_data.buffer_list != NULL:
                 if self.player_data.buffer_list.mBuffers[0].mData != NULL:
@@ -3418,9 +3474,8 @@ cdef class AudioPlayer:
             # Set up player data
             self.player_data.buffer_list = buffer_list
             self.player_data.total_frames = read_frames
-            self.player_data.current_frame = 0
-            self.player_data.playing = False
-            self.player_data.loop = False
+            _at_store_u64(&self.player_data.state, 0)
+            _at_store_u8(&self.player_data.loop, False)
 
         finally:
             at.ExtAudioFileDispose(audio_file)
@@ -3501,12 +3556,11 @@ cdef class AudioPlayer:
         if not self.initialized:
             raise RuntimeError("AudioPlayer not initialized. Call setup_output() first.")
 
-        self.player_data.playing = True
-        self.player_data.current_frame = 0
+        _at_store_u64(&self.player_data.state, STATE_ACTIVE)
 
         cdef cf.OSStatus status = at.AudioOutputUnitStart(self.output_unit)
         if status != 0:
-            self.player_data.playing = False
+            _at_and_u64(&self.player_data.state, ~STATE_ACTIVE)
             raise RuntimeError(f"Could not start AudioUnit: {status}")
 
         return 0  # noErr
@@ -3520,7 +3574,7 @@ cdef class AudioPlayer:
         if not self.initialized:
             return 0  # noErr
 
-        self.player_data.playing = False
+        _at_and_u64(&self.player_data.state, ~STATE_ACTIVE)
 
         cdef cf.OSStatus status = at.AudioOutputUnitStop(self.output_unit)
         if status != 0:
@@ -3530,21 +3584,23 @@ cdef class AudioPlayer:
 
     def set_looping(self, bint loop):
         """Enable/disable looping playback"""
-        self.player_data.loop = loop
+        _at_store_u8(&self.player_data.loop, loop)
 
     def reset_playback(self):
         """Reset playback to beginning"""
-        self.player_data.current_frame = 0
+        cdef cf.UInt64 old = _at_load_u64(&self.player_data.state)
+        while not _at_cas_u64(&self.player_data.state, &old, old & STATE_ACTIVE):
+            pass
 
     def is_playing(self):
         """Check if audio is currently playing"""
-        return bool(self.player_data.playing)
+        return bool(_at_load_u64(&self.player_data.state) & STATE_ACTIVE)
 
     def get_progress(self):
         """Get current playback progress as a float (0.0 to 1.0)"""
         if self.player_data.total_frames == 0:
             return 0.0
-        return <float>self.player_data.current_frame / <float>self.player_data.total_frames
+        return <float>(_at_load_u64(&self.player_data.state) & STATE_FRAME_MASK) / <float>self.player_data.total_frames
 
     @property
     def link_session(self):
@@ -3593,10 +3649,13 @@ cdef class AudioPlayer:
 cdef struct AudioRecorderData:
     cf.Float32* buffer
     cf.UInt32 buffer_size_frames
-    cf.UInt32 current_frame
+    cf.UInt64 state          # frame and recording flag; see STATE_ACTIVE
     cf.UInt32 sample_rate
     cf.UInt32 channels
-    cf.Boolean recording
+
+
+cdef inline cf.UInt32 _recorded_frames(AudioRecorderData* d) noexcept nogil:
+    return <cf.UInt32>(_at_load_u64(&d.state) & STATE_FRAME_MASK)
 
 # Number of audio queue buffers for recording
 DEF NUM_RECORD_BUFFERS = 3
@@ -3618,6 +3677,9 @@ cdef void audio_recorder_input_callback(
     cdef cf.UInt32 buffer_frames
     cdef cf.Float32* input_data
     cdef size_t bytes_to_copy
+    cdef cf.UInt64 start_state
+    cdef cf.UInt32 current_frame
+    cdef bint full
 
     if user_data == NULL or buffer == NULL:
         # Re-enqueue the buffer and return
@@ -3626,7 +3688,8 @@ cdef void audio_recorder_input_callback(
 
     recorder_data = <AudioRecorderData*>user_data
 
-    if not recorder_data.recording or recorder_data.buffer == NULL:
+    start_state = _at_load_u64(&recorder_data.state)
+    if not (start_state & STATE_ACTIVE) or recorder_data.buffer == NULL:
         # Re-enqueue the buffer and return
         at.AudioQueueEnqueueBuffer(queue, buffer, 0, NULL)
         return
@@ -3636,7 +3699,8 @@ cdef void audio_recorder_input_callback(
     input_data = <cf.Float32*>buffer.mAudioData
 
     # Calculate how many frames we can still store
-    frames_available = recorder_data.buffer_size_frames - recorder_data.current_frame
+    current_frame = <cf.UInt32>(start_state & STATE_FRAME_MASK)
+    frames_available = recorder_data.buffer_size_frames - current_frame
     frames_to_copy = buffer_frames
     if frames_to_copy > frames_available:
         frames_to_copy = frames_available
@@ -3645,18 +3709,19 @@ cdef void audio_recorder_input_callback(
         # Copy audio data to our buffer
         bytes_to_copy = <size_t>(frames_to_copy * recorder_data.channels * sizeof(cf.Float32))
         memcpy(
-            &recorder_data.buffer[recorder_data.current_frame * recorder_data.channels],
+            &recorder_data.buffer[current_frame * recorder_data.channels],
             input_data,
             bytes_to_copy
         )
-        recorder_data.current_frame += frames_to_copy
+        current_frame += frames_to_copy
 
-    # Check if buffer is full
-    if recorder_data.current_frame >= recorder_data.buffer_size_frames:
-        recorder_data.recording = False
-    else:
-        # Re-enqueue the buffer for more recording
-        at.AudioQueueEnqueueBuffer(queue, buffer, 0, NULL)
+    # Commit frame and flag together; a failed CAS means Python restarted or
+    # stopped meanwhile, and its state stands.
+    full = current_frame >= recorder_data.buffer_size_frames
+    if _at_cas_u64(&recorder_data.state, &start_state,
+                   <cf.UInt64>current_frame | (<cf.UInt64>0 if full else STATE_ACTIVE)) and full:
+        return  # buffer full: stop feeding the queue
+    at.AudioQueueEnqueueBuffer(queue, buffer, 0, NULL)
 
 
 # ============================================================================
@@ -3863,7 +3928,7 @@ cdef cf.OSStatus ring_input_callback(
     status = at.AudioUnitRender(c.unit, action_flags, time_stamp,
                                 bus_number, num_frames, &bl)
     if status != 0:
-        c.last_status = status
+        _at_store_i32(&c.last_status, status)
         return 0
     ring_push(c.ring, <cf.Float32*>c.scratch, <size_t>(num_frames * c.channels))
     return 0
@@ -4458,7 +4523,7 @@ cdef class AudioInputStreamImpl:
     def last_status(self):
         # In direct (ring) mode the capture error is recorded on the control block.
         if self._ctl != NULL:
-            return int(self._ctl.last_status)
+            return int(_at_load_i32(&self._ctl.last_status))
         return self._last_status
 
     def __dealloc__(self):
@@ -4530,10 +4595,20 @@ cdef class AudioRecorder:
         cdef cf.UInt32 buffer_size
         cdef int i
 
+        # A repeat setup replaces the queue; the old one still points at
+        # recorder_data and would keep writing into the new buffer.
+        if self.audio_queue != NULL:
+            at.AudioQueueStop(self.audio_queue, True)
+            at.AudioQueueDispose(self.audio_queue, True)
+            self.audio_queue = NULL
+            self.initialized = False
+        if self.recorder_data.buffer != NULL:
+            free(self.recorder_data.buffer)
+            self.recorder_data.buffer = NULL
+
         # Calculate buffer sizes
         self.recorder_data.buffer_size_frames = <cf.UInt32>(duration * self.recorder_data.sample_rate)
-        self.recorder_data.current_frame = 0
-        self.recorder_data.recording = False
+        _at_store_u64(&self.recorder_data.state, 0)
 
         # Allocate main recording buffer
         cdef size_t total_bytes = <size_t>(self.recorder_data.buffer_size_frames * self.recorder_data.channels * sizeof(cf.Float32))
@@ -4587,12 +4662,11 @@ cdef class AudioRecorder:
         if not self.initialized:
             raise RuntimeError("AudioRecorder not initialized. Call setup_input() first.")
 
-        self.recorder_data.recording = True
-        self.recorder_data.current_frame = 0
+        _at_store_u64(&self.recorder_data.state, STATE_ACTIVE)
 
         cdef cf.OSStatus status = at.AudioQueueStart(self.audio_queue, NULL)
         if status != 0:
-            self.recorder_data.recording = False
+            _at_and_u64(&self.recorder_data.state, ~STATE_ACTIVE)
             raise RuntimeError(f"Could not start audio queue: {status}")
 
         return 0  # noErr
@@ -4602,7 +4676,7 @@ cdef class AudioRecorder:
         if not self.initialized:
             return 0  # noErr
 
-        self.recorder_data.recording = False
+        _at_and_u64(&self.recorder_data.state, ~STATE_ACTIVE)
 
         cdef cf.OSStatus status = at.AudioQueueStop(self.audio_queue, True)
         if status != 0:
@@ -4612,23 +4686,23 @@ cdef class AudioRecorder:
 
     def is_recording(self):
         """Check if audio is currently being recorded"""
-        return bool(self.recorder_data.recording)
+        return bool(_at_load_u64(&self.recorder_data.state) & STATE_ACTIVE)
 
     def get_progress(self):
         """Get current recording progress as a float (0.0 to 1.0)"""
         if self.recorder_data.buffer_size_frames == 0:
             return 0.0
-        return <float>self.recorder_data.current_frame / <float>self.recorder_data.buffer_size_frames
+        return <float>_recorded_frames(&self.recorder_data) / <float>self.recorder_data.buffer_size_frames
 
     def get_recorded_frames(self):
         """Get the number of frames recorded so far"""
-        return self.recorder_data.current_frame
+        return _recorded_frames(&self.recorder_data)
 
     def get_recorded_duration(self):
         """Get the recorded duration in seconds"""
         if self.recorder_data.sample_rate == 0:
             return 0.0
-        return <float>self.recorder_data.current_frame / <float>self.recorder_data.sample_rate
+        return <float>_recorded_frames(&self.recorder_data) / <float>self.recorder_data.sample_rate
 
     def run_loop(self, double seconds=0.1):
         """Run the CFRunLoop to process audio queue callbacks.
@@ -4654,7 +4728,8 @@ cdef class AudioRecorder:
         cdef at.AudioStreamBasicDescription file_format
         cdef ca.AudioBufferList buffer_list
 
-        if self.recorder_data.buffer == NULL or self.recorder_data.current_frame == 0:
+        num_frames = _recorded_frames(&self.recorder_data)
+        if self.recorder_data.buffer == NULL or num_frames == 0:
             raise RuntimeError("No audio data to save")
 
         # Create file URL
@@ -4706,11 +4781,10 @@ cdef class AudioRecorder:
         # Prepare buffer list for writing
         buffer_list.mNumberBuffers = 1
         buffer_list.mBuffers[0].mNumberChannels = self.recorder_data.channels
-        buffer_list.mBuffers[0].mDataByteSize = self.recorder_data.current_frame * self.recorder_data.channels * sizeof(cf.Float32)
+        buffer_list.mBuffers[0].mDataByteSize = num_frames * self.recorder_data.channels * sizeof(cf.Float32)
         buffer_list.mBuffers[0].mData = self.recorder_data.buffer
 
         # Write audio data (ExtAudioFile converts float32 to int16)
-        num_frames = self.recorder_data.current_frame
         status = at.ExtAudioFileWrite(ext_audio_file, num_frames, &buffer_list)
 
         at.ExtAudioFileDispose(ext_audio_file)
@@ -4726,10 +4800,11 @@ cdef class AudioRecorder:
         Returns:
             bytes: Raw audio data (interleaved float32 samples)
         """
-        if self.recorder_data.buffer == NULL or self.recorder_data.current_frame == 0:
+        cdef cf.UInt32 frames = _recorded_frames(&self.recorder_data)
+        if self.recorder_data.buffer == NULL or frames == 0:
             return b''
 
-        cdef size_t num_bytes = <size_t>(self.recorder_data.current_frame * self.recorder_data.channels * sizeof(cf.Float32))
+        cdef size_t num_bytes = <size_t>frames * self.recorder_data.channels * sizeof(cf.Float32)
         # Use PyBytes_FromStringAndSize to avoid null-termination issues with binary data
         return (<char*>self.recorder_data.buffer)[:num_bytes]
 
@@ -4749,10 +4824,11 @@ cdef class AudioRecorder:
         Returns True if non-zero samples were detected, False if silent.
         Silent recordings typically indicate microphone permission issues.
         """
-        if self.recorder_data.buffer == NULL or self.recorder_data.current_frame == 0:
+        cdef cf.UInt32 frames = _recorded_frames(&self.recorder_data)
+        if self.recorder_data.buffer == NULL or frames == 0:
             return False
 
-        cdef cf.UInt32 total_samples = self.recorder_data.current_frame * self.recorder_data.channels
+        cdef cf.UInt32 total_samples = frames * self.recorder_data.channels
         cdef cf.UInt32 i
         cdef cf.Float32 sample
 
@@ -9556,10 +9632,21 @@ def apply_gain_float32(float32_t[:, ::1] audio_data, float32_t gain_db):
                 audio_data[i, j] *= linear_gain
 
 
+cdef int _check_shape(str name, Py_ssize_t frames, Py_ssize_t channels,
+                      Py_ssize_t want_frames, Py_ssize_t want_channels) except -1:
+    """Raise ValueError unless (frames, channels) equals the wanted shape."""
+    if frames != want_frames or channels != want_channels:
+        raise ValueError(
+            f"{name} has shape ({frames}, {channels}), "
+            f"expected ({want_frames}, {want_channels})"
+        )
+    return 0
+
+
 @cython.boundscheck(False)
 @cython.wraparound(False)
-def mix_audio_float32(float32_t[:, ::1] output, float32_t[:, ::1] input1,
-                      float32_t[:, ::1] input2, float32_t mix_ratio=0.5):
+def mix_audio_float32(float32_t[:, ::1] output not None, float32_t[:, ::1] input1 not None,
+                      float32_t[:, ::1] input2 not None, float32_t mix_ratio=0.5):
     """Mix two audio buffers.
 
     Args:
@@ -9577,6 +9664,9 @@ def mix_audio_float32(float32_t[:, ::1] output, float32_t[:, ::1] input1,
     cdef float32_t ratio2 = mix_ratio
     cdef int i, j
 
+    _check_shape("input1", input1.shape[0], input1.shape[1], frames, channels)
+    _check_shape("input2", input2.shape[0], input2.shape[1], frames, channels)
+
     with nogil:
         for i in range(frames):
             for j in range(channels):
@@ -9585,7 +9675,7 @@ def mix_audio_float32(float32_t[:, ::1] output, float32_t[:, ::1] input1,
 
 @cython.boundscheck(False)
 @cython.wraparound(False)
-def convert_float32_to_int16(float32_t[:, ::1] float_data, int16_t[:, ::1] int_data):
+def convert_float32_to_int16(float32_t[:, ::1] float_data not None, int16_t[:, ::1] int_data not None):
     """Convert float32 audio to int16.
 
     Args:
@@ -9600,6 +9690,8 @@ def convert_float32_to_int16(float32_t[:, ::1] float_data, int16_t[:, ::1] int_d
     cdef int i, j
     cdef int value
 
+    _check_shape("int_data", int_data.shape[0], int_data.shape[1], frames, channels)
+
     with nogil:
         for i in range(frames):
             for j in range(channels):
@@ -9609,7 +9701,7 @@ def convert_float32_to_int16(float32_t[:, ::1] float_data, int16_t[:, ::1] int_d
 
 @cython.boundscheck(False)
 @cython.wraparound(False)
-def convert_int16_to_float32(int16_t[:, ::1] int_data, float32_t[:, ::1] float_data):
+def convert_int16_to_float32(int16_t[:, ::1] int_data not None, float32_t[:, ::1] float_data not None):
     """Convert int16 audio to float32.
 
     Args:
@@ -9623,6 +9715,8 @@ def convert_int16_to_float32(int16_t[:, ::1] int_data, float32_t[:, ::1] float_d
     cdef int channels = int_data.shape[1]
     cdef int i, j
 
+    _check_shape("float_data", float_data.shape[0], float_data.shape[1], frames, channels)
+
     with nogil:
         for i in range(frames):
             for j in range(channels):
@@ -9635,7 +9729,7 @@ def convert_int16_to_float32(int16_t[:, ::1] int_data, float32_t[:, ::1] float_d
 
 @cython.boundscheck(False)
 @cython.wraparound(False)
-def stereo_to_mono_float32(float32_t[:, ::1] stereo_data, float32_t[::1] mono_data):
+def stereo_to_mono_float32(float32_t[:, ::1] stereo_data not None, float32_t[::1] mono_data not None):
     """Convert stereo audio to mono by averaging channels.
 
     Args:
@@ -9648,6 +9742,9 @@ def stereo_to_mono_float32(float32_t[:, ::1] stereo_data, float32_t[::1] mono_da
     cdef int frames = stereo_data.shape[0]
     cdef int i
 
+    _check_shape("stereo_data", frames, stereo_data.shape[1], frames, 2)
+    _check_shape("mono_data", mono_data.shape[0], 1, frames, 1)
+
     with nogil:
         for i in range(frames):
             mono_data[i] = (stereo_data[i, 0] + stereo_data[i, 1]) * 0.5
@@ -9655,7 +9752,7 @@ def stereo_to_mono_float32(float32_t[:, ::1] stereo_data, float32_t[::1] mono_da
 
 @cython.boundscheck(False)
 @cython.wraparound(False)
-def mono_to_stereo_float32(float32_t[::1] mono_data, float32_t[:, ::1] stereo_data):
+def mono_to_stereo_float32(float32_t[::1] mono_data not None, float32_t[:, ::1] stereo_data not None):
     """Convert mono audio to stereo by duplicating channel.
 
     Args:
@@ -9667,6 +9764,8 @@ def mono_to_stereo_float32(float32_t[::1] mono_data, float32_t[:, ::1] stereo_da
     """
     cdef int frames = mono_data.shape[0]
     cdef int i
+
+    _check_shape("stereo_data", stereo_data.shape[0], stereo_data.shape[1], frames, 2)
 
     with nogil:
         for i in range(frames):

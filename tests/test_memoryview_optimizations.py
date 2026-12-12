@@ -605,6 +605,66 @@ class TestAudioConverterFillComplexBufferInto:
         finally:
             capi.audio_converter_dispose(converter_id)
 
+    # The input callback once read input_packet_count packets regardless of the
+    # input's length (heap overflow read under ASAN).
+    @pytest.mark.parametrize(
+        "packets, bytes_per_packet",
+        [(101, 4), (2**31 - 1, 4), (-1, 4), (100, 0), (100, -4)],
+    )
+    @pytest.mark.parametrize("variant", ["bytes", "into"])
+    def test_inconsistent_input_raises(
+        self, source_format_44100, dest_format_48000, packets, bytes_per_packet, variant
+    ):
+        """A packet count the input cannot hold raises before any read"""
+        converter_id = capi.audio_converter_new(source_format_44100, dest_format_48000)
+        fmt = dict(source_format_44100, bytes_per_packet=bytes_per_packet)
+        data = bytes(4 * 100)
+        try:
+            with pytest.raises(ValueError):
+                if variant == "bytes":
+                    capi.audio_converter_fill_complex_buffer(
+                        converter_id, data, packets, 128, fmt
+                    )
+                else:
+                    capi.audio_converter_fill_complex_buffer_into(
+                        converter_id, data, bytearray(4096), packets, 128, fmt
+                    )
+        finally:
+            capi.audio_converter_dispose(converter_id)
+
+    def test_none_input_raises(self, source_format_44100, dest_format_48000):
+        converter_id = capi.audio_converter_new(source_format_44100, dest_format_48000)
+        try:
+            with pytest.raises(TypeError):
+                capi.audio_converter_fill_complex_buffer(
+                    converter_id, None, 1, 1, source_format_44100
+                )
+        finally:
+            capi.audio_converter_dispose(converter_id)
+
+    def test_full_conversion_preserves_signal(
+        self, source_format_44100, dest_format_48000
+    ):
+        """One second of 44.1 kHz input yields ~48000 non-silent packets"""
+        import math
+        import struct
+
+        n = 44100
+        data = b"".join(
+            struct.pack("<hh", s, s)
+            for s in (int(8000 * math.sin(i * 0.05)) for i in range(n))
+        )
+        converter_id = capi.audio_converter_new(source_format_44100, dest_format_48000)
+        try:
+            out, packets = capi.audio_converter_fill_complex_buffer(
+                converter_id, data, n, 48000, source_format_44100
+            )
+        finally:
+            capi.audio_converter_dispose(converter_id)
+        assert packets == 48000
+        samples = struct.unpack(f"<{len(out) // 2}h", out)
+        assert max(abs(s) for s in samples) > 7000
+
 
 class TestAudioFileStreamParseBuffer:
     """Tests for audio_file_stream_parse_buffer() zero-copy function"""

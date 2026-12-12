@@ -108,6 +108,68 @@ def test_audio_player_play_method():
     print("✓ Both play() and start() methods work correctly!")
 
 
+def test_reload_during_playback_stops_then_restarts():
+    """load_file() stops the output unit before freeing the playing buffer.
+
+    It once freed the buffer while the render callback could still read it.
+    """
+    player = AudioPlayer()
+    player.load_file(AMEN_WAV_PATH)
+    player.setup_output()
+    player.set_looping(True)
+    player.start()
+    try:
+        time.sleep(0.2)
+        assert player.get_progress() > 0.0
+
+        player.load_file(AMEN_WAV_PATH)
+        assert not player.is_playing()
+        assert player.get_progress() == 0.0
+        time.sleep(0.1)
+        assert player.get_progress() == 0.0  # unit stopped: no further rendering
+
+        player.start()
+        time.sleep(0.2)
+        assert player.is_playing()
+        assert player.get_progress() > 0.0
+    finally:
+        player.stop()
+
+
+def test_playback_ends_then_restarts(tmp_path):
+    """Reaching the end clears playing; start() afterwards plays again.
+
+    The callback commits position and play flag in one CAS, so the end-of-track
+    clear cannot overwrite a start() made during the same callback.
+    """
+    import wave
+
+    path = tmp_path / "short.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(44100)
+        w.writeframes(b"\x00\x10" * 2 * 8820)  # 0.2 s
+
+    player = AudioPlayer()
+    player.load_file(str(path))
+    player.setup_output()
+    player.start()
+    try:
+        deadline = time.time() + 3.0
+        while player.is_playing() and time.time() < deadline:
+            time.sleep(0.02)
+        assert not player.is_playing()
+        assert player.get_progress() == 1.0
+
+        player.start()
+        assert player.is_playing()
+        time.sleep(0.05)
+        assert 0.0 < player.get_progress() < 1.0
+    finally:
+        player.stop()
+
+
 def test_module_test_error():
     error_code = capi.test_error()
     assert error_code
