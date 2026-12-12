@@ -139,33 +139,39 @@ def test_reload_during_playback_stops_then_restarts():
 def test_playback_ends_then_restarts(tmp_path):
     """Reaching the end clears playing; start() afterwards plays again.
 
-    The callback commits position and play flag in one CAS, so the end-of-track
-    clear cannot overwrite a start() made during the same callback.
+    Makes no assumption about render speed: CI output devices can render
+    faster than real time.
     """
     import wave
 
-    path = tmp_path / "short.wav"
+    path = tmp_path / "one_second.wav"
     with wave.open(str(path), "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(44100)
-        w.writeframes(b"\x00\x10" * 2 * 8820)  # 0.2 s
+        # 44100 frames: more than one render callback delivers, so the read
+        # just after start() cannot already see the end.
+        w.writeframes(b"\x00\x10" * 2 * 44100)
 
     player = AudioPlayer()
     player.load_file(str(path))
     player.setup_output()
     player.start()
     try:
-        deadline = time.time() + 3.0
+        deadline = time.time() + 5.0
         while player.is_playing() and time.time() < deadline:
             time.sleep(0.02)
         assert not player.is_playing()
         assert player.get_progress() == 1.0
 
         player.start()
-        assert player.is_playing()
-        time.sleep(0.05)
-        assert 0.0 < player.get_progress() < 1.0
+        restarted_at = player.get_progress()
+        assert restarted_at < 1.0  # start() reset the position
+
+        deadline = time.time() + 5.0
+        while player.get_progress() <= restarted_at and time.time() < deadline:
+            time.sleep(0.01)
+        assert player.get_progress() > restarted_at  # rendering resumed
     finally:
         player.stop()
 
